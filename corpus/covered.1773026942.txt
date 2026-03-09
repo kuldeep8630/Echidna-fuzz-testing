@@ -1,0 +1,3950 @@
+/src/contracts/helpers/PriceWrapper.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import "../utilities/Price.sol";
+      
+      /// @title This contract exposes the internal functions of 'Price.sol' for 
+ *    /// testing purposes.
+      contract PriceWrapper {
+        using PriceLibrary for uint256;
+      
+        function storePrice(
+          X59 logPrice
+        ) public returns (
+          X59 logResult,
+          X216 sqrtResult,
+          X216 sqrtInverseResult
+        ) {
+          uint256 pricePointer;
+          assembly {
+            pricePointer := mload(0x40)
+            mstore(0x40, add(pricePointer, 64))
+          }
+          pricePointer.storePrice(logPrice);
+          logResult = pricePointer.log();
+          sqrtResult = pricePointer.sqrt(false);
+          sqrtInverseResult = pricePointer.sqrt(true);
+        }
+      
+        function storePrice(
+          X59 logPrice,
+          X216 sqrtPrice,
+          X216 sqrtInversePrice
+        ) public returns (
+          X59 logResult,
+          X216 sqrtResult,
+          X216 sqrtInverseResult
+        ) {
+          uint256 pricePointer;
+          assembly {
+            pricePointer := mload(0x40)
+            mstore(0x40, add(pricePointer, 64))
+          }
+          pricePointer.storePrice(logPrice, sqrtPrice, sqrtInversePrice);
+          logResult = pricePointer.log();
+          sqrtResult = pricePointer.sqrt(false);
+          sqrtInverseResult = pricePointer.sqrt(true);
+        }
+      
+        function storePrice(
+          X15 heightPrice,
+          X59 logPrice,
+          X216 sqrtPrice,
+          X216 sqrtInversePrice
+        ) public returns (
+          X15 heightResult,
+          X59 logResult,
+          X216 sqrtResult,
+          X216 sqrtInverseResult
+        ) {
+          uint256 pricePointer;
+          assembly {
+            pricePointer := add(mload(0x40), 2)
+            mstore(0x40, add(pricePointer, 64))
+          }
+          pricePointer.storePrice(heightPrice, logPrice, sqrtPrice, sqrtInversePrice);
+          heightResult = pricePointer.height();
+          logResult = pricePointer.log();
+          sqrtResult = pricePointer.sqrt(false);
+          sqrtInverseResult = pricePointer.sqrt(true);
+        }
+      
+        function height(
+          X15 value
+        ) public returns (
+          X15 result
+        ) {
+          uint256 pricePointer;
+          assembly {
+            pricePointer := mload(0x40)
+            mstore(0x40, add(pricePointer, 64))
+            mstore(pricePointer, shl(240, value))
+            pricePointer := add(pricePointer, 2)
+          }
+          result = pricePointer.height();
+        }
+      
+        function log(
+          X59 value
+        ) public returns (
+          X59 result
+        ) {
+          uint256 pricePointer;
+          assembly {
+            pricePointer := mload(0x40)
+            mstore(0x40, add(pricePointer, 64))
+            mstore(pricePointer, shl(192, value))
+          }
+          result = pricePointer.log();
+        }
+      
+        function sqrt(
+          X216 value,
+          bool inverse
+        ) public returns (
+          X216 result
+        ) {
+          uint256 pricePointer;
+          assembly {
+            pricePointer := mload(0x40)
+            mstore(0x40, add(pricePointer, 64))
+            mstore(add(pricePointer, add(8, mul(27, inverse))), shl(40, value))
+          }
+          result = pricePointer.sqrt(inverse);
+        }
+      
+        function copyPrice(
+          X59 logPrice,
+          X216 sqrtPrice,
+          X216 sqrtInversePrice
+        ) public returns (
+          X59 logResult,
+          X216 sqrtResult,
+          X216 sqrtInverseResult
+        ) {
+          uint256 pricePointer0;
+          uint256 pricePointer1;
+          assembly {
+            pricePointer0 := mload(0x40)
+            mstore(0x40, add(pricePointer0, 64))
+            pricePointer1 := mload(0x40)
+            mstore(0x40, add(pricePointer1, 64))
+          }
+          pricePointer1.storePrice(logPrice, sqrtPrice, sqrtInversePrice);
+          pricePointer0.copyPrice(pricePointer1);
+          logResult = pricePointer0.log();
+          sqrtResult = pricePointer0.sqrt(false);
+          sqrtInverseResult = pricePointer0.sqrt(true);
+        }
+      
+        function copyPriceWithHeight(
+          X15 heightPrice,
+          X59 logPrice,
+          X216 sqrtPrice,
+          X216 sqrtInversePrice
+        ) public returns (
+          X15 heightResult,
+          X59 logResult,
+          X216 sqrtResult,
+          X216 sqrtInverseResult
+        ) {
+          uint256 pricePointer0;
+          uint256 pricePointer1;
+          assembly {
+            pricePointer0 := mload(0x40)
+            mstore(0x40, add(pricePointer0, 64))
+            pricePointer0 := add(pricePointer0, 2)
+            pricePointer1 := mload(0x40)
+            mstore(0x40, add(pricePointer1, 64))
+            mstore(pricePointer1, shl(240, heightPrice))
+            pricePointer1 := add(pricePointer1, 2)
+          }
+          pricePointer1.storePrice(logPrice, sqrtPrice, sqrtInversePrice);
+          pricePointer0.copyPriceWithHeight(pricePointer1);
+          heightResult = pricePointer0.height();
+          logResult = pricePointer0.log();
+          sqrtResult = pricePointer0.sqrt(false);
+          sqrtInverseResult = pricePointer0.sqrt(true);
+        }
+      
+        function segment(
+          X59 b0,
+          X59 b1,
+          X15 c0,
+          X15 c1
+        ) public returns (
+          X59 b0Result,
+          X59 b1Result,
+          X15 c0Result,
+          X15 c1Result
+        ) {
+          uint256 pricePointer;
+          assembly {
+            pricePointer := mload(0x40)
+            mstore(0x40, add(pricePointer, 128))
+            mstore(pricePointer, or(shl(240, c0), shl(176, b0)))
+            mstore(add(pricePointer, 64), or(shl(240, c1), shl(176, b1)))
+            pricePointer := add(pricePointer, 2)
+          }
+          (b0Result, b1Result, c0Result, c1Result) = pricePointer.segment();
+        }
+      }
+
+/src/contracts/utilities/Errors.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {Index} from "./Index.sol";
+      import {X15} from "./X15.sol";
+      import {X47} from "./X47.sol";
+      import {X59} from "./X59.sol";
+      import {X111} from "./X111.sol";
+      import {X127} from "./X127.sol";
+      import {X208} from "./X208.sol";
+      import {X216} from "./X216.sol";
+      import {Tag} from "./Tag.sol";
+      
+      /// @notice Thrown in case of overflow when attempting to calculate
+      /// '(a * b) / denominator'.
+      error MulDivOverflow(uint256 a, uint256 b, uint256 denominator);
+      
+      /// @notice Thrown in case of overflow or underflow when attempting to
+      /// calculate 'a + b'.
+      error SafeAddFailed(X127 a, X127 b);
+      
+      /// @notice Thrown when balance exceeds 'type(uint128).max'.
+      error BalanceOverflow(uint256 balance);
+      
+      /// @notice Thrown when safe cast into an int256 overflows.
+      error SafeCastOverflow(uint256 value);
+      
+      /// @notice Thrown when the given 'qSpacing' is less than 'minLogSpacing'.
+      error LogSpacingIsTooSmall(X59 qSpacing);
+      
+      /// @notice Thrown when attempting to initialize a curve sequence on blank
+      /// intervals.
+      error BlankIntervalsShouldBeAvoided(X59 qLower, X59 qUpper);
+      
+      /// @notice Thrown when 'curveLength' is zero upon initialization.
+      error CurveLengthIsZero();
+      
+      /// @notice Each member of the curve sequence should be in-between the
+      /// preceding two members. Thrown when a given initial curve sequence violates
+      /// this rule.
+      error InvalidCurveArrangement(X59 q0, X59 q1, X59 q2);
+      
+      /// @notice Thrown when 'curveLength' is out of range.
+      error CurveIndexOutOfRange(Index length);
+      
+      /// @notice Thrown in case of overflow when attempting to calculate 
+      ///
+      /// 'amount := ceiling(
+      ///
+      ///     shares *
+      ///
+      ///     (getZeroForOne() ? sqrtOffset : sqrtInverseOffset) * 
+      ///
+      ///      multiplier
+      ///     ------------
+      ///       2 ** 208
+      ///  )'.
+      error SafeOutOfRangeAmountOverflow(
+        X127 sqrtOffsetOrSqrtInverseOffset,
+        X208 growthMultiplier,
+        int256 shares
+      );
+      
+      /// @notice Thrown in case of overflow when attempting to calculate 
+      ///
+      /// 'amount := ceiling(
+      ///
+      ///     (zeroOrOne ? sqrtOffset : sqrtInverseOffset) * 
+      ///
+      ///      liquidity      integral
+      ///     ----------- * -------------
+      ///       2 ** 111     outgoingMax
+      ///  )'.
+      error SafeInRangeAmountOverflow(
+        X127 sqrtOffsetOrSqrtInverseOffset,
+        X216 integral,
+        X111 liquidity,
+        X216 outgoingMax,
+        uint256 outgoingMaxModularInverse
+      );
+      
+      /// @notice Thrown when the second horizontal coordinate of a given kernel is
+      /// '0'. In this case, we have a vertical jump at the origin which limits
+      /// liquidity growth.
+      error SecondHorizontalCoordinateIsZero();
+      
+      /// @notice The horizontal coordinates should be monotonically non-decreasing.
+      error NonMonotonicHorizontalCoordinates(X59 q_i, X59 q_j);
+      
+      /// @notice The vertical coordinates should be monotonically non-decreasing.
+      error NonMonotonicVerticalCoordinates(X15 c_i, X15 c_j);
+      
+      /// @notice There should not be repetitive points.
+      error RepetitiveKernelPoints(X15 c_i, X59 q_i);
+      
+      /// @notice Thrown when the horizontal coordinates of a non-vertical and 
+      /// non-horizontal segment are closer than '2 ** 32'.
+      error SlopeTooHigh(X59 q_i, X59 q_j);
+      
+      /// @notice Thrown when the horizontal coordinates of a given 'kernelCompact'
+      /// exceeds 'qSpacing'.
+      error HorizontalCoordinatesMayNotExceedLogSpacing(X59 q_j, X59 qSpacing);
+      
+      /// @notice There should not be three repetitive horizontal coordinates. A 
+      /// vertical jump (i.e., discontinuity) is permitted and can be constructed
+      /// via two repetitive horizontal coordinates. However, three repetitive
+      /// horizontal coordinates are always redundant and should be avoided.
+      error RepetitiveHorizontalCoordinates(X59 q_i);
+      
+      /// @notice There should not be three repetitive vertical coordinates. A 
+      /// horizontal segment (i.e., constant range) is permitted and can be 
+      /// constructed via two repetitive vertical coordinates. However, three
+      /// repetitive vertical coordinates are always redundant and should be
+      /// avoided.
+      error RepetitiveVerticalCoordinates(X15 c_i);
+      
+      /// @notice Thrown when 'kernelLength' is out of range.
+      error KernelIndexOutOfRange(Index length);
+      
+      /// @notice The last vertical coordinate should be equal to 'oneX15'.
+      error LastVerticalCoordinateMismatch(X15 c_j);
+      
+      /// @notice Thrown when growth exceeds maximum permitted value of 'maxGrowth'.
+      error GrowthOverflow();
+      
+      /// @notice Thrown when accrued growth portion values exceed '2 ** 104 - 1'.
+      error AccruedGrowthPortionOverflow(X127 accruedValue);
+      
+      /// @notice Thrown when given flags are invalid or not consistent with hook.
+      error InvalidFlags(uint256);
+      
+      /// @notice Thrown when the numerical search for outgoing target fails which 
+      /// should never heappen.
+      error SearchingForOutgoingTargetFailed();
+      
+      /// @notice Thrown when the numerical search for incoming target fails which
+      /// should never heappen.
+      error SearchingForIncomingTargetFailed();
+      
+      /// @notice Thrown when the numerical search for overshoot fails which should
+      /// never heappen.
+      error SearchingForOvershootFailed();
+      
+      /// @notice Thrown if attempting to unlock the protocol while already unlocked.
+      error AlreadyUnlocked(address currentCaller);
+      
+      /// @notice Thrown when any of the following methods are invoked prior to the
+      /// protocol being unlocked:
+      ///
+      ///   'INofeeswap.clear'
+      ///   'INofeeswap.take'
+      ///   'INofeeswap.settle'
+      ///   'INofeeswap.transferTransientBalanceFrom'
+      ///   'INofeeswap.modifyBalance'
+      ///   'INofeeswap.swap'
+      ///   'INofeeswapDelegatee.modifyPosition'
+      ///   'INofeeswapDelegatee.donate'
+      ///
+      error ProtocolIsLocked();
+      
+      /// @notice Thrown when attempting to perform the following operations on a 
+      /// pool which is locked:
+      ///
+      ///   'INofeeswap.swap'
+      ///   'INofeeswapDelegatee.modifyPosition'
+      ///   'INofeeswapDelegatee.donate'
+      ///   'INofeeswapDelegatee.modifyKernel'
+      ///   'INofeeswapDelegatee.modifyPoolGrowthPortion'
+      ///   'INofeeswapDelegatee.updateGrowthPortions'
+      ///   'INofeeswapDelegatee.collectPool'
+      ///   'INofeeswapDelegatee.collectProtocol'
+      ///
+      error PoolIsLocked(uint256 poolId);
+      
+      /// @notice Thrown when the deployment of static parameters fail.
+      error DeploymentFailed();
+      
+      /// @notice Thrown when the method 'redeployStaticParamsAndKernel' is run
+      /// externally.
+      error CannotRedeployStaticParamsAndKernelExternally();
+      
+      /// @notice Thrown when attempting to sync protocol's reserve of native token.
+      error NativeTokenCannotBeSynced();
+      
+      /// @notice Thrown when the spender allowance for a tag is insufficient.
+      error InsufficientPermission(address spender, Tag tag);
+      
+      /// @notice Thrown when the total number of shares accross all liquidity
+      /// intervals exceed '2 ** 127 - 1'.
+      error SharesGrossOverflow(int256 sharesGross);
+      
+      /// @notice Thrown when attempting to access a pool which does not exist.
+      error PoolDoesNotExist(uint256 poolId);
+      
+      /// @notice Thrown when the owner balance for a tag is insufficient.
+      error InsufficientBalance(address owner, Tag tag);
+      
+      /// @notice Throws when Sentinel response is invalid.
+      error InvalidSentinelResponse(bytes4 response);
+      
+      /// @notice Thrown when the given 'zeroForOne' is not in agreement with 
+      /// 'logPriceLimitOffsetted'.
+      error InvalidDirection(X59 current, X59 limit);
+      
+      /// @notice Thrown when attempting to initialize a pool that already exists.
+      error PoolExists(uint256 poolId);
+      
+      /// @notice Thrown when 'log(pOffset)' is not within the range '[-89, +89]'.
+      error LogOffsetOutOfRange(X59 qOffset);
+      
+      /// @notice Thrown when the given tags are not in the correct order, i.e.,
+      /// 'tag0 < tag1'.
+      error TagsOutOfOrder(Tag tag0, Tag tag1);
+      
+      /// @notice Thrown when a given growth portion is greater than one.
+      error InvalidGrowthPortion(X47 poolGrowthPortion);
+      
+      /// @notice Thrown when a given logarithmic price does not belong to the range
+      /// '[log(pOffset) - 16 + 1 / (2 ** 59), log(pOffset) + 16 - 1 / (2 ** 59)]'.
+      error LogPriceOutOfRange(X59 logPrice);
+      
+      /// @notice Thrown when attempting to mint/burn a position with zero shares or
+      /// when the number of shares does not belong to 
+      /// '[- type(int128).max, type(int128).max]'.
+      error InvalidNumberOfShares(int256 shares);
+      
+      /// @notice Thrown when attempting to initialize a pool with 'poolId == 0'.
+      error PoolIdCannotBeZero();
+      
+      /// @notice Thrown when attempting to access protocol operations via an
+      /// unauthorized address.
+      error OnlyByProtocol(address attemptingAddress, address protocolAddress);
+      
+      /// @notice Thrown when attempting to access pool operations via an
+      /// unauthorized address.
+      error OnlyByPoolOwner(address attemptingAddress, address poolOwnerAddress);
+      
+      /// @notice Thrown when attempting to mint/burn a position with invalid
+      /// lower bound which is not equal to interval boundaries modulo 'qSpacing'.
+      error LogPriceMinIsNotSpaced(X59 logPriceMin);
+      
+      /// @notice Thrown when attempting to mint/burn a position with invalid
+      /// upper bound which is not equal to interval boundaries modulo 'qSpacing'.
+      error LogPriceMaxIsNotSpaced(X59 logPriceMax);
+      
+      /// @notice Thrown when attempting to mint/burn a position with invalid
+      /// lower bound which is not greater than 'qSpacing'
+      error LogPriceMinIsInBlankArea(X59 logPriceMin);
+      
+      /// @notice Thrown when attempting to mint/burn a position with invalid
+      /// lower bound which is not less than 'thirtyTwoX59 - qSpacing'.
+      error LogPriceMaxIsInBlankArea(X59 logPriceMax);
+      
+      /// @notice Thrown when the given logPrices for a position are not in the
+      /// correct order.
+      error LogPricesOutOfOrder(X59 logPriceMin, X59 logPriceMax);
+      
+      /// @notice Thrown when attempting donate to a pool whose donate flag is not 
+      /// active.
+      error DonateIsNotAllowed(uint256 poolId);
+      
+      /// @notice Thrown when attempting to perform a donate to an empty interval.
+      error CannotDonateToEmptyInterval();
+      
+      /// @notice Thrown when attempting to change an immutable kernel.
+      error ImmutableKernel(uint256 poolId);
+      
+      /// @notice Thrown when attempting to change an immutable poolGrowthPortion.
+      error ImmutablePoolGrowthPortion(uint256 poolId);
+      
+      /// @notice Thrown when attempting to make a delegate call to the protocol.
+      error NoDelegateCall(address context);
+      
+      /// @notice Thrown when transient balances are not cleared.
+      error OutstandingAmount();
+      
+      /// @notice Thrown when attempting to transfer NofeeAssets to address 0.
+      error CannotTransferToAddressZero();
+      
+      /// @notice Thrown when the amount to be cleared is not equal to the transient
+      /// balance of 'msg.sender'.
+      error NotEqualToTransientBalance(int256 currentBalance);
+      
+      /// @notice Thrown when the size of 'hookData' exceeds 'type(uint16).max'.
+      error HookDataTooLong(uint256 hookDataByteCount);
+      
+      /// @notice Thrown when attempting to transfer ownership to address 0.
+      error AdminCannotBeAddressZero();
+      
+      /// @notice Thrown when attempting to settle a tag with nonzero 'msg.value'.
+      error MsgValueIsNonZero(uint256 msgValue);
+      
+      /// @notice Thrown when attempting to mint a position after burning it in the
+      /// same transaction.
+      error CannotMintAfterBurning(uint256 poolId, X59 qMin, X59 qMax);
+
+/src/contracts/utilities/FullMath.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {MulDivOverflow} from "./Errors.sol";
+      
+      /// @title Contains 512-bit multiplication and division functions
+      /// Credit to Remco Bloemen under MIT license https://xn--2-umb.com/21/muldiv
+      /// for several functions in this library.
+      library FullMathLibrary {
+        ///                           _____   _____   _____
+        /// @notice 512-bit addition 'r1 r0 = a1 a0 + b1 b0'.
+        /// Overflow should be avoided externally.
+        /// @param a0 Least significant 256 bits of the first number.
+        /// @param a1 Most significant 256 bits of the first number.
+        /// @param b0 Least significant 256 bits of the second number.
+        /// @param b1 Most significant 256 bits of the second number.
+        /// @return r0 Least significant 256 bits of the addition.
+        /// @return r1 Most significant 256 bits of the addition.
+        function add512(
+          uint256 a0,
+          uint256 a1,
+          uint256 b0,
+          uint256 b1
+        ) internal pure returns (
+          uint256 r0,
+          uint256 r1
+        ) {
+          //      s0
+          //      a1 a0
+          // +    b1 b0
+          // -----------
+          //      r1 r0
+          //
+          // where 's0 := lt(r0, a0)'.
+          assembly {
+            r0 := add(a0, b0)
+            r1 := add(
+              add(a1, b1),
+              // 'r0 < a0' indicates that the addition 'a0 + b0' has overflowed. In
+              // this case '1' needs to be added to the most significant 256 bits of
+              // the output.
+              lt(r0, a0)
+            )
+          }
+        }
+      
+        ///                              _____   _____   _____
+        /// @notice 512-bit subtraction 'r1 r0 = a1 a0 - b1 b0'.
+        /// Underflow should be avoided externally.
+        /// @param a0 Least significant 256 bits of the minuend.
+        /// @param a1 Most significant 256 bits of the minuend.
+        /// @param b0 Least significant 256 bits of the subtrahend.
+        /// @param b1 Most significant 256 bits of the subtrahend.
+        /// @return r0 Least significant 256 bits of the subtraction.
+        /// @return r1 Most significant 256 bits of the subtraction.
+        function sub512(
+          uint256 a0,
+          uint256 a1,
+          uint256 b0,
+          uint256 b1
+        ) internal pure returns (
+          uint256 r0,
+          uint256 r1
+        ) {
+          //      a1 a0
+          // -    b1 b0
+          // -----------
+          //      s1 r0
+          // -    s0
+          // -----------
+          //      r1 r0
+          //
+          // where 's0 := lt(a0, b0)' and 's1 := (a1 - b1) % (2 ** 256)'.
+          assembly {
+            r0 := sub(a0, b0)
+            r1 := sub(
+              sub(a1, b1),
+              // 'a0 < b0' indicates that the subtraction 'a0 - b0' has underflowed.
+              // In this case '1' needs to be subtracted from the most significant
+              // 256 bits of the output.
+              lt(a0, b0)
+            )
+          }
+        }
+      
+        ///                           ___________
+        /// @notice 512-bit multiply 'prod1 prod0 = a * b'.
+        /// @param a The multiplicand.
+        /// @param b The multiplier.
+        /// @return prod0 Least significant 256 bits of the product.
+        /// @return prod1 Most significant 256 bits of the product.
+        function mul512(
+          uint256 a,
+          uint256 b
+        ) internal pure returns (
+          uint256 prod0, 
+          uint256 prod1
+        ) {
+          assembly {
+            // 'mm := a * b - (2 ** 256 - 1) * q'
+            let mm := mulmod(a, b, not(0))
+      
+            // 'prod0 := a * b - (2 ** 256) * p'
+            prod0 := mul(a, b)
+      
+            prod1 := sub(
+              // 'mm - prod0 == q'.
+              sub(mm, prod0),
+              //               a * b                 a * b
+              // p == floor(----------) <= floor(--------------) == q
+              //             2 ** 256             2 ** 256 - 1
+              //
+              // On the other hand, since
+              //
+              //      a * b          a * b                  a * b
+              // -------------- - ---------- == ----------------------------- < 1
+              //  2 ** 256 - 1     2 ** 256      (2 ** 256) * (2 ** 256 - 1)
+              //
+              // we have 'q - p <= 1'.
+              //
+              // Hence, either 'p == q' or 'p == q - 1'.
+              //
+              // If 'p == q', then 'mm - prod0 == q >= 0'.
+              // If 'p == q - 1', then 'prod0 - mm == (2 ** 256) - q > 0'.
+              //
+              // Since 'p == q' and 'p == q - 1' are mutually exclusive, we can argue
+              // that:
+              //
+              // 'p == q' if and only if 'mm >= prod0'.
+              // 'p == q - 1' if and only if 'mm < prod0'.
+              //
+              // Hence, in the latter case, we should subtract by '1'.
+              lt(mm, prod0)
+            )
+          }
+        }
+      
+        /// @notice Calculates (a * b) / denominator when 
+        /// 'a * b < denominator * (denominator - 1)'.
+        /// @param a The multiplicand.
+        /// @param b The multiplier.
+        /// @param denominator The divisor.
+        /// @return result '(a * b) / denominator'.
+        function cheapMulDiv(
+          uint256 a,
+          uint256 b,
+          uint256 denominator
+        ) internal pure returns (
+          uint256 result
+        ) {
+          assembly {
+            result := sub(denominator, 1)
+      
+            // 's := a * b - q * (denominator - 1)'
+            // 'r := a * b - p * denominator'
+            // 's - r == p * denominator == p' [mod (denominator - 1)]
+            result := addmod(
+              mulmod(a, b, result),
+              // This subtraction is safe because 
+              // '(a * b) % denominator <= denominator - 1'.
+              sub(result, mulmod(a, b, denominator)),
+              result
+            )
+            // Notice that 'result <= denominator - 1' and because of the input
+            // requirement, we have 'p = (a * b) / denominator <= denominator - 1'.
+            // Hence, 'result == s - r == p'.
+          }
+        }
+      
+        /// @notice Calculates the modular inverse of an odd number modulo '2 ** 256'
+        /// Input should be odd.
+        /// @param value The number whose modular inverse to be calculated.
+        /// @return inverse A 256-bit inverse satisfying
+        /// 'value * inverse == 1' [mod 2 ** 256].
+        function modularInverse(
+          uint256 value
+        ) internal pure returns (
+          uint256 inverse
+        ) {
+          unchecked {
+            // Compute the inverse by starting with a seed that is correct for four
+            // bits. That is, 'value * inverse = 1' [mod 2 ** 4].
+            inverse = 3 * value ^ 2;
+            // Now use Newton-Raphson iterations to improve the precision. Thanks to
+            // Hensel's lifting lemma, this also works in modular arithmetic,
+            // doubling the correct bits in each step.
+            inverse *= 2 - value * inverse;
+            inverse *= 2 - value * inverse;
+            inverse *= 2 - value * inverse;
+            inverse *= 2 - value * inverse;
+            inverse *= 2 - value * inverse;
+            inverse *= 2 - value * inverse;
+          }
+        }
+      
+        ///                          ________
+        /// @notice 768-bit multiply q2 q1 q0 = a * b * c
+        /// @param a The multiplicand.
+        /// @param b The first multiplier.
+        /// @param c The second multiplier.
+        /// @return q0 Least significant 256 bits of the product.
+        /// @return q1 Middle 256 bits of the product.
+        /// @return q2 Most significant 256 bits of the product.
+        function mul768(
+          uint256 a,
+          uint256 b,
+          uint256 c
+        ) internal pure returns (
+          uint256 q0,
+          uint256 q1,
+          uint256 q2
+        ) {
+          //          a
+          // x        b
+          // -----------
+          //      q1 q0
+          // x        c
+          // -----------
+          //   ss 
+          //      mm q0
+          // + q2 q1  0
+          // -----------
+          //   q2 q1 q0
+          //
+          uint256 mm;
+          (q0, q1) = mul512(a, b);
+          (q1, q2) = mul512(q1, c);
+          (q0, mm) = mul512(q0, c);
+          assembly {
+            q1 := add(q1, mm)
+            // 'q1 < mm' indicates that the above addition has overflowed (i.e.,
+            // 'ss == 1') and hence, '1' needs to be added to the most significant
+            // 256 bits of the product.
+            q2 := add(q2, lt(q1, mm))
+          }
+        }
+      
+        /// @notice Calculates 
+        ///
+        ///         a * b * c
+        /// 'min(----------------, 2 ** 216 - 1)'
+        ///       d * (2 ** 143)
+        ///
+        /// with full precision when 'a * b * c != 0'.
+        /// @param a The multiplicand.
+        /// @param b The first multiplier.
+        /// @param c The second multiplier.
+        /// @param d The denominator.
+        /// @param roundUp Whether to round up the result.
+        /// @return result The output value '(a * b * c) / (d * (2 ** 143))' which is
+        /// capped by '2 ** 216 - 1'.
+        function mulDiv(
+          uint256 a,
+          uint256 b,
+          uint256 c,
+          uint256 d,
+          bool roundUp
+        ) internal pure returns (
+          uint256 result
+        ) {
+          unchecked {
+            // ________
+            // q2 q1 q0 = a * b * c
+            (uint256 q0, uint256 q1, uint256 q2) = mul768(a, b, c);
+      
+            // If 'q2 >= (1 << 103)', then the output is greater than or equal to
+            //
+            //  (2 ** 103) * (2 ** 256) * (2 ** 256)
+            // -------------------------------------- == 2 ** 216
+            //        (2 ** 256) * (2 ** 143)
+            //
+            // In this case, '2 ** 216 - 1' should be returned.
+            if (q2 >= (1 << 103)) return ((1 << 216) - 1);
+      
+            // Divide the numerator by '2 ** 143'
+            (q2, q1) = (
+              (q2 << 113) | (q1 >> 143),
+              (q1 << 113) | (q0 >> 143)
+            );
+      
+            // Calculating the remainder of the numerator modulo 'd'.
+            uint256 r;
+            assembly {
+              r := addmod(
+                addmod(q1, q2, d), // (q1 + q2) % d
+                mulmod(q2, not(0), d), // (q2 * (2 ** 256 - 1)) % d
+                d
+              ) // (q1 + q2 * (2 ** 256)) % d
+            }
+            
+            //                         _____
+            // 'r' is subtracted from 'q2 q1'.
+            assembly {
+              // 'q1 < r' indicates that the subtraction 'q1 - r' underflows.
+              // In this case '1' needs to be subtracted from q2.
+              q2 := sub(q2, lt(q1, r))
+              q1 := sub(q1, r)
+            }
+      
+            // Determines whether to return '2 ** 216 - 1'.
+            //                _____
+            // Check whether 'q2 q1 >= (2 ** 256) * d'.
+            if (q2 >= d) return ((1 << 216) - 1);
+      
+            // 'd' is factored into an odd part and a power of two. 
+            // Then, the numerator is divided by the power of two.
+            {
+              // This is the largest power of two that 'd' is divisible by.
+              uint256 twos = (0 - d) & d;
+              assembly {
+                // Dividing 'd' by 'twos'.
+                d := div(d, twos)
+      
+                //           _____
+                // Dividing 'q2 q1' by 'twos' and storing the least significant '256'
+                // bits in 'q1'.
+                q1 := or(
+                  div(q1, twos), // 'q1 / (2 ** k)'
+                  mul(
+                    q2,
+                    add(
+                      div(
+                        sub(0, twos), // '2 ** 256 - 2 ** k'
+                        twos // '2 ** k'
+                      ), // '2 ** (256 - k) - 1'
+                      1
+                    ) // '(2 ** (256 - k)) % (2 ** 256)'
+                  ) // '(q2 * (2 ** (256 - k))) % (2 ** 256)'
+                ) // '(q2 * (2 ** (256 - k)) + q1 / (2 ** k)) % (2 ** 256)'
+              }
+            }
+      
+            // The result can now be calculated precisely using modular inverse.
+            // Let 'di := modularInverse(d)'.
+            //
+            //  _____
+            // 'q2 q1 == d * result'
+            // '(2 ** 256) * q2 + q1 == d * result'
+            // 'di * (2 ** 256) * q2 + di * q1 == di * d * result'
+            // 'di * (2 ** 256) * q2 + di * q1 == ((2 ** 256) * k + 1) * result'
+            // 'di * q1 == result' [mod 2 ** 256]
+            result = modularInverse(d) * q1;
+      
+            // If either of the remainders are positive, then the result should be
+            // rounded up.
+            if (roundUp) {
+              if ((q0 & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF) > 0 || r > 0) {
+                ++result;
+              }
+            }
+      
+            // Determines whether to return '2 ** 216 - 1'.
+            if (result >= (1 << 216)) return ((1 << 216) - 1);
+          }
+        }
+      
+        /// @notice Calculates
+        ///
+        ///      a * b * c
+        /// '----------------'
+        ///   d * (2 ** 111)
+        ///
+        /// with full precision. Overflows if the result exceeds 'type(int256).max'.
+        /// 'e' must be the modular inverse of 'd / (2 ** k)' where 'k' is the
+        /// largest power of two within 'd'.
+        /// We should have 'a * b * c != 0' and 'd != 0'.
+        /// @param a The multiplicand.
+        /// @param b The first multiplier.
+        /// @param c The second multiplier.
+        /// @param d The denominator.
+        /// @param e Modular inverse of the odd part of the denominator.
+        /// @param roundUp Whether to round up the result.
+        /// @return result The output value '(a * b * c) / (d * (2 ** 111))' if there
+        /// is no overflow.
+        /// @return overflow Whether the result overflows.
+        function mulDiv(
+          uint256 a,
+          uint256 b,
+          uint256 c,
+          uint256 d,
+          uint256 e,
+          bool roundUp
+        ) internal pure returns (
+          uint256 result,
+          bool overflow
+        ) {
+          unchecked {
+            // ________
+            // q2 q1 q0 = a * b * c
+            (uint256 q0, uint256 q1, uint256 q2) = mul768(a, b, c);
+      
+            // If 'q2 >= (1 << 111)', then the output is greater than or equal to
+            //
+            //  (2 ** 111) * (2 ** 256) * (2 ** 256)
+            // -------------------------------------- == 2 ** 256
+            //        (2 ** 256) * (2 ** 111)
+            //
+            // In this case, we return overflow.
+            if (q2 >= (1 << 111)) return (0, true);
+      
+            // Divide the numerator by '2 ** 111'
+            (q2, q1) = (
+              (q2 << 145) | (q1 >> 111),
+              (q1 << 145) | (q0 >> 111)
+            );
+      
+            // Calculating the remainder of the numerator modulo 'd'.
+            uint256 r;
+            assembly {
+              r := addmod(
+                addmod(q1, q2, d), // (q1 + q2) % d
+                mulmod(q2, not(0), d), // (q2 * (2 ** 256 - 1)) % d
+                d
+              ) // (q1 + q2 * (2 ** 256)) % d
+            }
+      
+            //                         _____
+            // 'r' is subtracted from 'q2 q1'.
+            assembly {
+              // 'q1 < r' indicates that the subtraction 'q1 - r' underflowes.
+              // In this case '1' needs to be subtracted from q2.
+              q2 := sub(q2, lt(q1, r))
+              q1 := sub(q1, r)
+            }
+      
+            // Determines whether to return overflow.
+            // The following equality is satisfied if and only if
+            //
+            //      a * b * c
+            // '---------------- >= (2 ** 256)'
+            //   d * (2 ** 111)
+            //
+            if (q2 >= d) return (0, true);
+      
+            // 'd' is factored into an odd part and a power of two and the numerator
+            // is divided by the power of two.
+            d = (0 - d) & d;
+            assembly {
+              q1 := or(
+                div(q1, d), // q1 / (2 ** k)
+                mul(
+                  q2,
+                  add(
+                    div(
+                      sub(0, d), // '2 ** 256 - 2 ** k'
+                      d // '2 ** k'
+                    ), // '2 ** (256 - k) - 1'
+                    1
+                  ) // '(2 ** (256 - k)) % (2 ** 256)'
+                ) // '(q2 * (2 ** (256 - k))) % (2 ** 256)'
+              ) // '(q2 * (2 ** (256 - k)) + q1 / (2 ** k)) % (2 ** 256)'
+            }
+      
+            // The result can now be calculated precisely using 'e'.
+            //  _____
+            // 'q2 q1 == d * result'
+            // '(2 ** 256) * q2 + q1 == d * result'
+            // 'e * (2 ** 256) * q2 + e * q1 == e * d * result'
+            // 'e * (2 ** 256) * q2 + e * q1 == ((2 ** 256) * k + 1) * result'
+            // 'e * q1 == result' [mod 2 ** 256]
+            result = e * q1;
+      
+            // If either of the remainders are positive, then the result should be
+            // rounded up.
+            if (roundUp) {
+              if ((q0 & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFF) > 0 || r > 0) {
+                ++result;
+              }
+            }
+      
+            // Determines whether to overflow.
+            if (result >= (1 << 255)) return (0, true);
+          }
+        }
+      
+        /// @notice Calculates floor((a * b) / denominator) with full precision.
+        /// Overflow should be avoided externally.
+        /// @param a The multiplicand
+        /// @param b The multiplier
+        /// @param denominator The divisor
+        /// @return result The 256-bit result
+        function mulDiv(
+          uint256 a,
+          uint256 b,
+          uint256 denominator
+        ) internal pure returns (
+          uint256 result
+        ) {
+          unchecked {
+            //                   ___________
+            // 512-bit multiply 'prod1 prod0 = a * b'
+            // Compute the product mod 2**256 and mod 2 ** 256 - 1
+            // then use the Chinese Remainder Theorem to reconstruct
+            // the 512 bit result. The result is stored in two 256
+            // variables such that product = prod1 * (2 ** 256) + prod0
+            (uint256 prod0, uint256 prod1) = mul512(a, b);
+      
+            // Short circuit 256 by 256 division
+            // This saves gas when a * b is small, at the cost of making the
+            // large case a bit more expensive. Depending on your use case you
+            // may want to remove this short circuit and always go through the
+            // 512 bit path.
+            if (prod1 == 0) {
+              assembly {
+                result := div(prod0, denominator)
+              }
+              return result;
+            }
+            
+            ///////////////////////////////////////////////
+            // 512 by 256 division.
+            ///////////////////////////////////////////////
+      
+            //                                                        ___________
+            // Make division exact by subtracting the remainder from 'prod1 prod0'
+            // Compute remainder using mulmod
+            // Note mulmod(_, _, 0) == 0
+            uint256 remainder;
+            assembly {
+              remainder := mulmod(a, b, denominator)
+            }
+      
+            // Subtract 256 bit number from 512 bit number
+            assembly {
+              prod1 := sub(prod1, gt(remainder, prod0))
+              prod0 := sub(prod0, remainder)
+            }
+            
+            // Factor powers of two out of denominator
+            // Compute largest power of two-divisor of denominator.
+            // Always >= 1 unless the denominator is zero, then twos is zero.
+            uint256 twos = (0 - denominator) & denominator;
+            // Divide denominator by power of two
+            assembly {
+              denominator := div(denominator, twos)
+            }
+            
+            //         ___________
+            // Divide 'prod1 prod0' by the factors of two
+            assembly {
+              prod0 := div(prod0, twos)
+            }
+            // Shift in bits from prod1 into prod0. For this we need
+            // to flip `twos` such that it is 2**256 / twos.
+            // If twos is zero, then it becomes one
+            assembly {
+              twos := add(div(sub(0, twos), twos), 1)
+            }
+            prod0 |= prod1 * twos;
+            
+            // Invert denominator mod 2**256
+            // Now that denominator is an odd number, it has an inverse
+            // modulo 2**256 such that denominator * inv = 1 mod 2**256.
+            // Compute the inverse by starting with a seed that is correct
+            // correct for four bits. That is, denominator * inv = 1 mod 2**4
+            // If denominator is zero the inverse starts with 2
+            // Now use Newton-Raphson iteration to improve the precision.
+            // Thanks to Hensel's lifting lemma, this also works in modular
+            // arithmetic, doubling the correct bits in each step.
+            uint256 inv = modularInverse(denominator);
+            // If denominator is zero, inv is now 128
+            
+            // Because the division is now exact we can divide by multiplying
+            // with the modular inverse of the denominator. This will give us the
+            // correct result modulo 2**256. Since the preconditions guarantee
+            // that the outcome is less than 2**256, this is the final result.
+            // We don't need to compute the high bits of the result and prod1
+            // is no longer required.
+            result = prod0 * inv;
+            return result;
+          }
+        }
+      
+        /// @notice Calculates ceiling((a * b) / denominator) with full precision.
+        /// Overflow should be avoided externally.
+        /// @param a The multiplicand
+        /// @param b The multiplier
+        /// @param denominator The divisor
+        /// @return result The 256-bit result
+        function mulDivRoundUp(
+          uint256 a,
+          uint256 b,
+          uint256 denominator
+        ) internal pure returns (uint256 result) {
+          result = mulDiv(a, b, denominator);
+          // The result is incremented if 'a * b' is not divisible by 'denominator'.
+          assembly {
+            result := add(result, gt(mulmod(a, b, denominator), 0))
+          }
+        }
+      
+        /// @notice Calculates floor((a * b) / denominator) with full precision.
+        /// Throws in case of overflow.
+        /// @param a The multiplicand
+        /// @param b The multiplier
+        /// @param denominator The divisor
+        /// @return result The 256-bit result
+        function safeMulDiv(
+          uint256 a,
+          uint256 b,
+          uint256 denominator
+        ) internal pure returns (uint256 result) {
+          (, uint256 prod1) = mul512(a, b);
+          require(prod1 < denominator, MulDivOverflow(a, b, denominator));
+          result = mulDiv(a, b, denominator);
+        }
+      
+        /// @notice Calculates ceiling((a * b) / denominator) with full precision.
+        /// Throws in case of overflow.
+        /// @param a The multiplicand
+        /// @param b The multiplier
+        /// @param denominator The divisor
+        /// @return result The 256-bit result
+        function safeMulDivRoundUp(
+          uint256 a,
+          uint256 b,
+          uint256 denominator
+        ) internal pure returns (uint256 result) {
+          // The result is incremented if 'a * b' is not divisible by 'denominator'.
+          assembly {
+            result := gt(mulmod(a, b, denominator), 0)
+          }
+          result += safeMulDiv(a, b, denominator);
+        }
+      }
+
+/src/contracts/utilities/Index.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      // Type index is used to enumerate members of the curve and kernel.
+      type Index is uint256;
+      
+      Index constant zeroIndex = Index.wrap(0);
+      Index constant oneIndex = Index.wrap(1);
+      Index constant twoIndex = Index.wrap(2);
+      Index constant threeIndex = Index.wrap(3);
+      Index constant maxCurveIndex = Index.wrap(type(uint16).max);
+      Index constant maxKernelIndex = Index.wrap(1020);
+      
+      using {equals as ==, notEquals as !=} for Index global;
+      using {lessThan as <, greaterThan as >} for Index global;
+      using {lessThanOrEqualTo as <=, greaterThanOrEqualTo as >=} for Index global;
+      using {add as +, sub as -} for Index global;
+      
+      function equals(
+        Index value0,
+        Index value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEquals(
+        Index value0,
+        Index value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        Index value0,
+        Index value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := lt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        Index value0,
+        Index value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := gt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        Index value0,
+        Index value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        Index value0,
+        Index value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      // Overflow should be avoided externally.
+      function add(
+        Index value0,
+        Index value1
+      ) pure returns (
+        Index result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Underflow should be avoided externally.
+      function sub(
+        Index value0,
+        Index value1
+      ) pure returns (
+        Index result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+      
+      function min(
+        Index value0,
+        Index value1
+      ) pure returns (
+        Index result
+      ) {
+        return (value0 < value1) ? value0 : value1;
+      }
+      
+      function max(
+        Index value0,
+        Index value1
+      ) pure returns (
+        Index result
+      ) {
+        return (value0 < value1) ? value1 : value0;
+      }
+      
+      library IndexLibrary {
+        /// @notice Returns the current 16-bit index of the curve or kernel under 
+        /// exploration given the corresponding pointer.
+        ///
+        /// 'pointer' should be a constant value.
+        function getIndex(
+          uint256 pointer
+        ) internal pure returns (
+          Index value
+        ) {
+          assembly {
+            // First, the memory slot whose most significant 16 bits host the index
+            // is loaded and then the least significant 240 bits are discarded.
+            value := shr(240, mload(pointer))
+          }
+        }
+      
+        /// @notice Increases a 16-bit index stored in memory by one, given a 
+        /// pointer. The new value for the index is then returned.
+        /// Overflow should be avoided externally.
+        ///
+        /// 'pointer' should be a constant value.
+        function incrementIndex(
+          uint256 pointer
+        ) internal pure returns (
+          Index value
+        ) {
+          assembly {
+            // Index is the most significant 16 bit. Hence, to increment it we need
+            // to add the slot by '2 ** 240'.
+            value := add(mload(pointer), shl(240, 1))
+            mstore(pointer, value)
+      
+            // Then, the least significant 240 bits are discarded and the resulting
+            // value is returned.
+            value := shr(240, value)
+          }
+        }
+      
+        /// @notice Decreases a 16-bit index stored in memory by one, given a 
+        /// pointer. The new value for the index is then returned.
+        /// Underflow should be avoided externally.
+        ///
+        /// 'pointer' should be a constant value.
+        function decrementIndex(
+          uint256 pointer
+        ) internal pure returns (
+          Index value
+        ) {
+          assembly {
+            // Index is the most significant 16 bit. Hence, to decrement it we need
+            // to subtract the slot by '2 ** 240'.
+            value := sub(mload(pointer), shl(240, 1))
+            mstore(pointer, value)
+      
+            // Then, the least significant 240 bits are discarded and the resulting
+            // value is returned.
+            value := shr(240, value)
+          }
+        }
+      }
+
+/src/contracts/utilities/Price.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {X15} from "./X15.sol";
+      import {X59} from "./X59.sol";
+      import {X216} from "./X216.sol";
+      
+      library PriceLibrary {
+        using PriceLibrary for uint256;
+      
+        /// @notice Stores a given price in a given memory location with the 
+        /// following layout:
+        ///
+        ///  pointer
+        ///     |
+        ///     +--------+---------------------------+---------------------------+
+        ///     | 8 byte |          27 byte          |          27 byte          |
+        ///     +--------+---------------------------+---------------------------+
+        ///     |        |                           |
+        ///     |        |                            \
+        ///     |        |                             sqrtInversePrice
+        ///     |         \
+        ///     |          sqrtPrice
+        ///      \
+        ///       logPrice
+        ///
+        /// 'pointer' should not be less than '32'.
+        /// 'logPrice' should be non-negative and less than '2 ** 64'.
+        /// 'sqrtPrice' should be non-negative and less than 'oneX216'.
+        /// 'sqrtInversePrice' should be non-negative and less than 'oneX216'.
+        function storePrice(
+          uint256 pointer,
+          X59 logPrice,
+          X216 sqrtPrice,
+          X216 sqrtInversePrice
+        ) internal pure {
+          assembly {
+            // The preceding slot is cached so that it can be restored after we place
+            // all values in their appropriate memory locations.
+            // The subtraction is safe because of the input requirement on 'pointer'.
+            let precedingPointer := sub(pointer, 32)
+            let precedingSlot := mload(precedingPointer)
+      
+            // We move '64 + 216 + 216' bits forward to reach the following location:
+            //
+            //                                                          pointer + 62
+            //                                                                  \
+            //                                                                   |
+            //  +--------+---------------------------+---------------------------+
+            //  | 8 byte |          27 byte          |          27 byte          |
+            //  +--------+---------------------------+---------------------------+
+            //  |        |                           |
+            //  |        |                            \
+            //  |        |                             sqrtInversePrice
+            //  |         \
+            //  |          sqrtPrice
+            //   \
+            //    logPrice
+            //
+            // Then we move '256' bits backward to point to the beginning of the slot
+            // whose least significant '216' bits are supposed to host
+            // 'sqrtInversePrice'.
+            //
+            // '64 + 216 + 216 - 256' bits == '30' bytes.
+            mstore(add(pointer, 30), sqrtInversePrice)
+      
+            // We move '64 + 216' bits forward to reach the following location:
+            //
+            //                                  pointer + 35
+            //                                       |
+            //  +--------+---------------------------+---------------------------+
+            //  | 8 byte |          27 byte          |          27 byte          |
+            //  +--------+---------------------------+---------------------------+
+            //  |        |                           |
+            //  |        |                            \
+            //  |        |                             sqrtInversePrice
+            //  |         \
+            //  |          sqrtPrice
+            //   \
+            //    logPrice
+            //
+            // Then we move '256' bits backward to point to the beginning of the slot
+            // whose least significant '216' bits are supposed to host 'sqrtPrice'.
+            //
+            // '64 + 216 - 256' bits == '3' bytes.
+            mstore(add(pointer, 3), sqrtPrice)
+      
+            // We move '64' bits forward to reach the following location:
+            //
+            //      pointer + 8
+            //           |
+            //  +--------+---------------------------+---------------------------+
+            //  | 8 byte |          27 byte          |          27 byte          |
+            //  +--------+---------------------------+---------------------------+
+            //  |        |                           |
+            //  |        |                            \
+            //  |        |                             sqrtInversePrice
+            //  |         \
+            //  |          sqrtPrice
+            //   \
+            //    logPrice
+            //
+            // Then we move '256' bits backward to point to the beginning of the slot
+            // whose least significant '64' bits are supposed to host 'logPrice'.
+            //
+            // '64 - 256' bits == '-24' bytes.
+            //
+            // The subtraction is safe because of the input requirement on 'pointer'.
+            mstore(sub(pointer, 24), logPrice)
+      
+            // The preceding slot is restored.
+            mstore(precedingPointer, precedingSlot)
+          }
+        }
+      
+        /// @notice Calculates the sqrt and sqrtInverse of a given logPrice and
+        /// stores everything in the given memory location with the following
+        /// layout:
+        ///
+        ///  pointer
+        ///     |
+        ///     +--------+---------------------------+---------------------------+
+        ///     | 8 byte |          27 byte          |          27 byte          |
+        ///     +--------+---------------------------+---------------------------+
+        ///     |        |                           |
+        ///     |        |                            \
+        ///     |        |                             sqrtInversePrice
+        ///     |         \
+        ///     |          sqrtPrice
+        ///      \
+        ///       logPrice
+        ///
+        /// 'pointer' should not be less than '32' and 'pointer + 30' should not
+        /// overflow.
+        ///
+        /// 'logPrice' should be greater than 0 and less than (2 ** 64).
+        function storePrice(
+          uint256 pointer,
+          X59 logPrice
+        ) internal pure {
+          // The requirements of 'exp' are satisfied here because 
+          // '0 < logPrice < 2 ** 64'.
+          (X216 sqrtPrice, X216 sqrtInversePrice) = logPrice.exp();
+      
+          // The requirements of 'storePrice' are satisfied here, because of the
+          // input requirement on 'pointer' and because both outputs of 'exp' are
+          // less than 'oneX216':
+          //
+          // '0 < logPrice' -> '(2 ** 216) * exp(- logPrice / (2 ** 60)) < 2 ** 216'
+          //
+          // 'logPrice < 2 ** 64' -> 
+          // '(2 ** 216) * exp(- 16 + logPrice / (2 ** 60)) < 2 ** 216'
+          //
+          pointer.storePrice(logPrice, sqrtPrice, sqrtInversePrice);
+        }
+      
+        /// @notice Stores a given price in a given memory location with the
+        /// following layout:
+        ///
+        ///   pointer
+        ///      |
+        ///   +--+--------+---------------------------+---------------------------+
+        ///   |  | 8 byte |          27 byte          |          27 byte          |
+        ///   +--+--------+---------------------------+---------------------------+
+        ///   |  |        |                           |
+        ///   |  |        |                            \
+        ///   |  |        |                             sqrtInversePrice
+        ///   |  |         \
+        ///   |  |          sqrtPrice
+        ///   |   \
+        ///   |    logPrice
+        ///    \
+        ///     heightPrice
+        ///
+        /// 'pointer' should not be less than '34'.
+        /// 'heightPrice' should be less than or equal to 'oneX15'.
+        /// 'logPrice' should be non-negative and less than (2 ** 64).
+        /// 'sqrtPrice' should be non-negative and less than 'oneX216'.
+        /// 'sqrtInversePrice' should be non-negative and less than 'oneX216'.
+        function storePrice(
+          uint256 pointer,
+          X15 heightPrice,
+          X59 logPrice,
+          X216 sqrtPrice,
+          X216 sqrtInversePrice
+        ) internal pure {
+          assembly {
+            // The preceding slot is cached so that it can be restored after we place
+            // all values in their appropriate memory location.
+            // The subtraction is safe because of the input requirement on 'pointer'.
+            let precedingPointer := sub(pointer, 34)
+            let precedingSlot := mload(precedingPointer)
+      
+            // We move '64 + 216 + 216' bits forward to reach the following location:
+            //
+            //                                                          pointer + 62
+            //                                                                     \
+            //                                                                      |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  | 8 byte |          27 byte          |          27 byte          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  |        |                           |
+            //  |  |        |                            \
+            //  |  |        |                             sqrtInversePrice
+            //  |  |         \
+            //  |  |          sqrtPrice
+            //  |   \
+            //  |    logPrice
+            //   \
+            //    heightPrice
+            //
+            // Then we move '256' bits backward to point to the beginning of the slot
+            // whose least significant '216' bits are supposed to host
+            // 'sqrtInversePrice'.
+            //
+            // '64 + 216 + 216 - 256' bits == '30' bytes.
+            mstore(add(pointer, 30), sqrtInversePrice)
+      
+            // We move '64 + 216' bits forward to reach the following location:
+            //
+            //                                  pointer + 35
+            //                                         \
+            //                                          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  | 8 byte |          27 byte          |          27 byte          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  |        |                           |
+            //  |  |        |                            \
+            //  |  |        |                             sqrtInversePrice
+            //  |  |         \
+            //  |  |          sqrtPrice
+            //  |   \
+            //  |    logPrice
+            //   \
+            //    heightPrice
+            //
+            // Then we move '256' bits backward to point to the beginning of the slot
+            // whose least significant '216' bits are supposed to host 'sqrtPrice'.
+            //
+            // '64 + 216 - 256' bits == '3' bytes.
+            mstore(add(pointer, 3), sqrtPrice)
+      
+            // We move '64' bits forward to reach the following location:
+            //
+            //      pointer + 8
+            //             \
+            //              |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  | 8 byte |          27 byte          |          27 byte          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  |        |                           |
+            //  |  |        |                            \
+            //  |  |        |                             sqrtInversePrice
+            //  |  |         \
+            //  |  |          sqrtPrice
+            //  |   \
+            //  |    logPrice
+            //   \
+            //    heightPrice
+            //
+            // Then we move '256' bits backward to point to the beginning of the slot
+            // whose least significant '64' bits are supposed to host 'logPrice'.
+            //
+            // '64 - 256' bits == '-24' bytes.
+            // The subtraction is safe because of the input requirement on 'pointer'.
+            mstore(sub(pointer, 24), logPrice)
+      
+            // We move '256' bits backward to point to the beginning of the slot
+            // whose least significant '16' bits are supposed to host 'heightPrice'.
+            //
+            // '0 - 256' bits == '-32' bytes.
+            // The subtraction is safe because of the input requirement on 'pointer'.
+            mstore(sub(pointer, 32), heightPrice)
+      
+            // The preceding slot is restored.
+            mstore(precedingPointer, precedingSlot)
+          }
+        }
+      
+        /// @notice Returns the height of a price given its memory pointer with the 
+        /// following layout:
+        ///
+        ///       pointer
+        ///      /
+        ///     |
+        ///  +--+--------+---------------------------+---------------------------+
+        ///  |  | 8 byte |          27 byte          |          27 byte          |
+        ///  +--+--------+---------------------------+---------------------------+
+        ///  |  |        |                           |
+        ///  |  |        |                            \
+        ///  |  |        |                             sqrtInversePrice
+        ///  |  |         \
+        ///  |  |          sqrtPrice
+        ///  |   \
+        ///  |    logPrice
+        ///   \
+        ///    heightPrice
+        ///
+        function height(
+          uint256 pointer
+        ) internal pure returns (
+          X15 value
+        ) {
+          assembly {
+            // We move '2' bytes backward to read the slot whose most significant
+            // '16' bits host 'height'.
+            //
+            //    pointer - 2
+            //   /
+            //  |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  | 8 byte |          27 byte          |          27 byte          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  |        |                           |
+            //  |  |        |                            \
+            //  |  |        |                             sqrtInversePrice
+            //  |  |         \
+            //  |  |          sqrtPrice
+            //  |   \
+            //  |    logPrice
+            //   \
+            //    heightPrice
+            //
+            // Then we shift the content by '240' bits to the right in order to get
+            // 'height'.
+            //
+            // The subtraction is safe, because the pointer refer to a price with
+            // height and therefore its value is not less than '2'.
+            value := shr(240, mload(sub(pointer, 2)))
+          }
+        }
+      
+        /// @notice Returns the logarithm of a price given its memory pointer with
+        /// the following layout:
+        ///
+        ///       pointer
+        ///      /
+        ///     |
+        ///  +--+--------+---------------------------+---------------------------+
+        ///  |  | 8 byte |          27 byte          |          27 byte          |
+        ///  +--+--------+---------------------------+---------------------------+
+        ///  |  |        |                           |
+        ///  |  |        |                            \
+        ///  |  |        |                             sqrtInversePrice
+        ///  |  |         \
+        ///  |  |          sqrtPrice
+        ///  |   \
+        ///  |    logPrice
+        ///   \
+        ///    heightPrice
+        ///
+        function log(
+          uint256 pointer
+        ) internal pure returns (
+          X59 logPrice
+        ) {
+          assembly {
+            // The given pointer refers to the slot whose most significant '64' bits
+            // host 'logPrice'. We read this slot and then we shift the content by
+            // '192' bits to the right in order to get 'logPrice'.
+            logPrice := shr(192, mload(pointer))
+          }
+        }
+      
+        /// @notice Returns the 'sqrtPrice' or 'sqrtInversePrice' given a memory 
+        /// pointer with the following layout:
+        ///
+        ///       pointer
+        ///      /
+        ///     |
+        ///  +--+--------+---------------------------+---------------------------+
+        ///  |  | 8 byte |          27 byte          |          27 byte          |
+        ///  +--+--------+---------------------------+---------------------------+
+        ///  |  |        |                           |
+        ///  |  |        |                            \
+        ///  |  |        |                             sqrtInversePrice
+        ///  |  |         \
+        ///  |  |          sqrtPrice
+        ///  |   \
+        ///  |    logPrice
+        ///   \
+        ///    heightPrice
+        ///
+        function sqrt(
+          uint256 pointer,
+          bool inverse
+        ) internal pure returns (
+          X216 value
+        ) {
+          assembly {
+            // If 'inverse == true' then we move '35' bytes forward to read the slot
+            // whose most significant '216' bits host 'sqrtPriceInverse'.
+            //
+            //                                  pointer + 35
+            //                                         \
+            //                                          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  | 8 byte |          27 byte          |          27 byte          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  |        |                           |
+            //  |  |        |                            \
+            //  |  |        |                             sqrtInversePrice
+            //  |  |         \
+            //  |  |          sqrtPrice
+            //  |   \
+            //  |    logPrice
+            //   \
+            //    heightPrice
+            //
+            // Then we shift the content by '40' bits to the right in order to get
+            // 'sqrtPriceInverse'.
+            //
+            // If 'inverse == false' then we move '8' bytes forward to read the slot
+            // whose most significant '216' bits host 'sqrtPrice'.
+            //
+            //      pointer + 8
+            //             \
+            //              |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  | 8 byte |          27 byte          |          27 byte          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  |        |                           |
+            //  |  |        |                            \
+            //  |  |        |                             sqrtInversePrice
+            //  |  |         \
+            //  |  |          sqrtPrice
+            //  |   \
+            //  |    logPrice
+            //   \
+            //    heightPrice
+            //
+            // Then we shift the content by '40' bits to the right in order to get
+            // 'sqrtPrice'.
+            //
+            // The additions and the multiplication are safe because 
+            // 'iszero(inverse)' is a boolean.
+            value := shr(
+              40,
+              mload(
+                add(
+                  sub(35, mul(27, iszero(inverse))), // inverse ? 35 : 8
+                  pointer
+                )
+              )
+            )
+          }
+        }
+      
+        /// @notice Copies a price from one memory pointer to another each with the 
+        /// following layout:
+        ///
+        ///  pointer
+        ///     |
+        ///     +--------+---------------------------+---------------------------+
+        ///     | 8 byte |          27 byte          |          27 byte          |
+        ///     +--------+---------------------------+---------------------------+
+        ///     |        |                           |
+        ///     |        |                            \
+        ///     |        |                             sqrtInversePrice
+        ///     |         \
+        ///     |          sqrtPrice
+        ///      \
+        ///       logPrice
+        ///
+        function copyPrice(
+          uint256 pointer0,
+          uint256 pointer1
+        ) internal pure {
+          assembly {
+            // Each price contains '62' bytes which is copied from one place to the
+            // next.
+            mcopy(pointer0, pointer1, 62)
+          }
+        }
+      
+        /// @notice Copies a price with height from one memory pointer to another
+        /// each with the following layout:
+        ///
+        ///       pointer
+        ///      /
+        ///     |
+        ///  +--+--------+---------------------------+---------------------------+
+        ///  |  | 8 byte |          27 byte          |          27 byte          |
+        ///  +--+--------+---------------------------+---------------------------+
+        ///  |  |        |                           |
+        ///  |  |        |                            \
+        ///  |  |        |                             sqrtInversePrice
+        ///  |  |         \
+        ///  |  |          sqrtPrice
+        ///  |   \
+        ///  |    logPrice
+        ///   \
+        ///    heightPrice
+        ///
+        function copyPriceWithHeight(
+          uint256 pointer0,
+          uint256 pointer1
+        ) internal pure {
+          assembly {
+            // Each price contains '64' bytes which is copied from one place to the
+            // next. We move two bytes backward to point to the beginning of 'height'
+            // as opposed to the end of 'height':
+            //
+            //    pointer
+            //   /
+            //  |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  | 8 byte |          27 byte          |          27 byte          |
+            //  +--+--------+---------------------------+---------------------------+
+            //  |  |        |                           |
+            //  |  |        |                            \
+            //  |  |        |                             sqrtInversePrice
+            //  |  |         \
+            //  |  |          sqrtPrice
+            //  |   \
+            //  |    logPrice
+            //   \
+            //    heightPrice
+            //
+            // The subtractions are safe, because both pointers refer to prices with
+            // height and therefore their values are not less than '2'.
+            mcopy(sub(pointer0, 2), sub(pointer1, 2), 64)
+          }
+        }
+      
+        /// @notice Given the memory pointer for a pair of prices with height, this
+        /// function reads the corresponding horizontal and vertical coordinates.
+        /// 'pointer' refers to the first price and 'pointer + 64' refers to the
+        /// second one.
+        function segment(
+          uint256 pointer
+        ) internal pure returns (
+          X59 b0,
+          X59 b1,
+          X15 c0,
+          X15 c1
+        ) {
+          c0 = pointer.height();
+          b0 = pointer.log();
+      
+          // We move '64' bytes forward to point to the second price.
+          unchecked {
+            pointer += 64;
+          }
+      
+          c1 = pointer.height();
+          b1 = pointer.log();
+        }
+      }
+
+/src/contracts/utilities/Tag.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {X59} from "./X59.sol";
+      
+      // Type 'Tag' may refer to any of the followings:
+      //
+      // - Native token corresponding to 'Tag.wrap(0)'.
+      //
+      // - An ERC-20 address, i.e., 'Tag.wrap(uint256(uint160(tokenAddress)))'.
+      //
+      // - An ERC-1155 token whose value is determined by hashing token address and
+      // token ID, i.e., 
+      // 'Tag.wrap(uint256(keccak256(abi.encodePacked(tokenAddress, tokenId))))'.
+      //
+      // - An ERC-6909 token whose value is determined by hashing token address and
+      // token ID, i.e., 
+      // 'Tag.wrap(uint256(keccak256(abi.encodePacked(tokenAddress, tokenId))))'.
+      //
+      // - A nofeeswap position whose value is determined by hashing, poolId and
+      // min/max position boundaries, i.e., 
+      // 'Tag.wrap(uint256(keccak256(abi.encodePacked(
+      //    poolId,
+      //    qMin,
+      //    qMax
+      //  ))))'.
+      //
+      type Tag is uint256;
+      
+      Tag constant native = Tag.wrap(0);
+      
+      using {equals as ==, notEqual as !=} for Tag global;
+      using {lessThan as <, greaterThan as >} for Tag global;
+      using {
+        lessThanOrEqualTo as <=,
+        greaterThanOrEqualTo as >=
+      } for Tag global;
+      
+      function equals(
+        Tag value0,
+        Tag value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEqual(
+        Tag value0,
+        Tag value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        Tag value0,
+        Tag value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := lt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        Tag value0,
+        Tag value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := gt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        Tag value0,
+        Tag value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        Tag value0,
+        Tag value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      library TagLibrary {
+        /// @notice Generates a tag given an ERC-20 address.
+        /// @param tokenAddress The given ERC-20 address to be transformed to the
+        /// type 'tag'.
+        function tag(
+          address tokenAddress
+        ) internal pure returns (
+          Tag tokenTag
+        ) {
+          assembly {
+            tokenTag := and(tokenAddress, sub(shl(160, 1), 1))
+          }
+        }
+      
+        /// @notice Generates a tag given a multi-token address and tokenId.
+        /// @param tokenAddress The given multi-token address to be transformed to
+        /// the type 'tag'.
+        /// @param tokenId The given multi-token id to be used to generate 'tag'.
+        function tag(
+          address tokenAddress,
+          uint256 tokenId
+        ) internal pure returns (
+          Tag tokenTag
+        ) {
+          assembly {
+            mstore(20, tokenAddress)
+            mstore(0, tokenId)
+            tokenTag := keccak256(0, 52)
+          }
+        }
+      
+        /// @notice Generates a tag given a nofeeswap liquidity position.
+        /// @param poolId The pool identifier hosting this liquidity position.
+        /// @param qMin Equal to '(2 ** 59) * log(pMin)' where 'pMin' is the left
+        /// position boundary.
+        /// @param qMax Equal to '(2 ** 59) * log(pMax)' where 'pMax' is the right
+        /// position boundary.
+        function tag(
+          uint256 poolId,
+          X59 qMin,
+          X59 qMax
+        ) internal pure returns (
+          Tag positionTag
+        ) {
+          assembly {
+            // Cache the free memory pointer so that the third memory slot can be
+            // used for hashing.
+            let freeMemoryPointer := mload(0x40)
+            mstore(64, qMax)
+            mstore(32, qMin)
+            mstore(0, poolId)
+            positionTag := keccak256(0, 96)
+            // The 'freeMemoryPointer' is restored.
+            mstore(0x40, freeMemoryPointer)
+          }
+        }
+      }
+
+/src/contracts/utilities/X111.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {X208} from "./X208.sol";
+      import {X216} from "./X216.sol";
+      import {FullMathLibrary} from "./FullMath.sol";
+      
+      // Type 'X111' is dedicated to growth and liquidity values.
+      type X111 is int256;
+      
+      using X111Library for X111 global;
+      
+      X111 constant zeroX111 = X111.wrap(0);
+      X111 constant oneX111 = X111.wrap(1 << 111);
+      X111 constant maxGrowth = X111.wrap(1 << 127);
+      
+      using {equals as ==, notEqual as !=} for X111 global;
+      using {lessThan as <, greaterThan as >} for X111 global;
+      using {
+        lessThanOrEqualTo as <=,
+        greaterThanOrEqualTo as >=
+      } for X111 global;
+      using {add as +, sub as -} for X111 global;
+      
+      function equals(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEqual(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := slt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := sgt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function add(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        X111 result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function sub(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        X111 result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+      
+      function min(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        X111 result
+      ) {
+        return (value0 < value1) ? value0 : value1;
+      }
+      
+      function max(
+        X111 value0,
+        X111 value1
+      ) pure returns (
+        X111 result
+      ) {
+        return (value0 < value1) ? value1 : value0;
+      }
+      
+      library X111Library {
+        /// @notice Calculates 'liquidity == growth * shares'.
+        /// 'growth' should not be less than 'oneX111'.
+        /// 'growth' should be less than or equal to '1 << 127'.
+        /// 'shares' should be less than '1 << 127'
+        function times(
+          X111 growth,
+          uint256 shares
+        ) internal pure returns (
+          X111 liquidity
+        ) {
+          assembly {
+            // Multiplication is safe because of the input requirements.
+            liquidity := mul(growth, shares)
+          }
+        }
+      
+        /// @notice Calculates 'liquidity == growth * shares'.
+        /// 'growth' should not be less than 'oneX111'.
+        /// 'growth' should be less than or equal to '1 << 127'.
+        /// 'shares' should be greater than '- (1 << 127)'.
+        /// 'shares' should be less than '1 << 127'.
+        function times(
+          X111 growth,
+          int256 shares
+        ) internal pure returns (
+          X111 liquidity
+        ) {
+          assembly {
+            // Multiplication is safe because of the input requirements.
+            liquidity := mul(growth, shares)
+          }
+        }
+      
+        /// @notice Calculates
+        /// '(value * multiplier) / ((2 ** 119) * exp(-8))'
+        /// 'growth' should not be less than 'oneX111'.
+        /// 'growth' should be less than or equal to '1 << 127'.
+        /// 'multiplier' should be non-negative and less than 'oneX216'.
+        function mulDivByExpInv8(
+          X111 growth,
+          X216 multiplier
+        ) internal pure returns (
+          X208 product
+        ) {
+          // Both castings are safe because
+          // 'growth >= oneX111' and 'multiplier >= zeroX216'
+          ( ,  , uint256 q2) = FullMathLibrary.mul768(
+            // (2 ** 244) * exp(8)
+            0xBA4F53EA38636F85F007042540AE8EF33225E9A7AB4F4473A86D4A8FDD1A5B82,
+            // The shift is safe because 'oneX111 <= growth <= (1 << 127)'
+            uint256(X111.unwrap(growth)) << 110,
+            // The shift is safe because '0 <= multiplier <= oneX216'
+            uint256(X216.unwrap(multiplier)) << 39
+          );
+          product = X208.wrap(q2);
+        }
+      }
+
+/src/contracts/utilities/X127.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {X23} from "./X23.sol";
+      import {X216} from "./X216.sol";
+      import {SafeAddFailed} from "./Errors.sol";
+      import {FullMathLibrary} from "./FullMath.sol";
+      
+      // Type 'X127' is used for 'sqrtOffset', 'sqrtInverseOffset', and token
+      // amounts.
+      type X127 is int256;
+      
+      using X127Library for X127 global;
+      
+      X127 constant oneX127 = X127.wrap(1 << 127);
+      X127 constant zeroX127 = X127.wrap(0);
+      X127 constant epsilonX127 = X127.wrap(1);
+      // 104 = 231 - 127 digits of non-decimal
+      X127 constant accruedMax = X127.wrap((1 << 231) - 1);
+      
+      using {equals as ==, notEquals as !=} for X127 global;
+      using {lessThan as <, greaterThan as >} for X127 global;
+      using {
+        lessThanOrEqualTo as <=,
+        greaterThanOrEqualTo as >=
+      } for X127 global;
+      using {add as +, sub as -, safeAdd as &} for X127 global;
+      
+      function equals(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEquals(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := slt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := sgt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function add(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        X127 result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function sub(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        X127 result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+      
+      // Throws in case of overflow/underflow.
+      function safeAdd(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        X127 result
+      ) {
+        // We first add the two values unsafely and then examine the result.
+        result = value0 + value1;
+        
+        // The following requirement is satisfied if and only if 'result' does not
+        // overflow or underflow. Because,
+        // - overflow implies that both 'value0' and 'value1' are positive but
+        // 'result' is negative which contradicts the following requirement.
+        // - underflow implies that both 'value0' and 'value1' are negative but
+        // 'result' is positive which contradicts the following requirement as well.
+        // - Lastly, in case of no overflow/underflow, the following requirement is
+        // trivial.
+        require(
+          (value1 >= zeroX127) == (result >= value0),
+          SafeAddFailed(value0, value1)
+        );
+      }
+      
+      function min(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        X127 result
+      ) {
+        return (value0 < value1) ? value0 : value1;
+      }
+      
+      function max(
+        X127 value0,
+        X127 value1
+      ) pure returns (
+        X127 result
+      ) {
+        return (value0 < value1) ? value1 : value0;
+      }
+      
+      library X127Library {
+        /// @notice Calculates 'value * multiplier / (2 ** 23)'
+        /// 'value' should be non-negative.
+        /// 'value * multiplier' should be less than '2 ** 256'.
+        function times(
+          X127 value,
+          X23 multiplier
+        ) internal pure returns (
+          X127 product
+        ) {
+          // The multiplication is safe because of the input requirement.
+          assembly {
+            product := shr(23, mul(value, multiplier))
+          }
+        }
+      
+        /// @notice Calculates '(value * numerator) / denominator'
+        /// Overflow and division by zero should be avoided externally.
+        /// All input values should be non-negative.
+        function mulDiv(
+          X127 value,
+          X216 numerator,
+          X216 denominator
+        ) internal pure returns (
+          X127 result
+        ) {
+          result = X127.wrap(
+            // Casting to 'int256' is safe because overflow is handled externally.
+            int256(
+              // The three castings are safe because of the input requirement.
+              // The requirements of 'mulDiv' are met because overflow is handled
+              // externally.
+              FullMathLibrary.mulDiv(
+                uint256(X127.unwrap(value)),
+                uint256(X216.unwrap(numerator)),
+                uint256(X216.unwrap(denominator))
+              )
+            )
+          );
+        }
+      
+        /// @notice Transforms type X127 to the integer 'value / (2 ** 127)' while
+        /// maintaining the sign. Rounds towards negative infinity.
+        function toInteger(
+          X127 value
+        ) internal pure returns (
+          int256 result
+        ) {
+          assembly {
+            result := sar(127, value)
+          }
+        }
+      
+        /// @notice Transforms type X127 to the integer 'value / (2 ** 127)' while
+        /// maintaining the sign.
+        /// Rounds towards positive infinity.
+        /// 'value' should be greater than '- 2 ** 255'.
+        function toIntegerRoundUp(
+          X127 value
+        ) internal pure returns (
+          int256 result
+        ) {
+          // The inner subtraction is safe because 'value > - 2 ** 255'.
+          // The outer subtraction is safe because 
+          // '- 2 ** 128 < (0 - value) / (2 ** 127) < 2 ** 128'
+          assembly {
+            result := sub(0, sar(127, sub(0, value)))
+          }
+        }
+      }
+
+/src/contracts/utilities/X15.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      // Type 'X15' is dedicated to the vertical coordinates of the kernel
+      // breakpoints. The distribution of liquidity within every interval is governed
+      // by a piecewise linear kernel function. The kernel function is characterized
+      // by a list of breakpoints given by the pool owner. The vertical coordinate of
+      // each breakpoint is a number within the interval [0, 1] which is stored in
+      // 'X15' format, with '2 ** 15' representing 1.
+      type X15 is uint256;
+      
+      X15 constant zeroX15 = X15.wrap(0);
+      X15 constant oneX15 = X15.wrap(1 << 15);
+      
+      using {equals as ==, notEqual as !=} for X15 global;
+      using {lessThan as <, greaterThan as >} for X15 global;
+      using {
+        lessThanOrEqualTo as <=,
+        greaterThanOrEqualTo as >=
+      } for X15 global;
+      using {add as +, sub as -} for X15 global;
+      
+      function equals(
+        X15 value0,
+        X15 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEqual(
+        X15 value0,
+        X15 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        X15 value0,
+        X15 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := lt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        X15 value0,
+        X15 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := gt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        X15 value0,
+        X15 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        X15 value0,
+        X15 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      // Overflow should be avoided externally.
+      function add(
+        X15 value0,
+        X15 value1
+      ) pure returns (
+        X15 result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Underflow should be avoided externally.
+      function sub(
+        X15 value0,
+        X15 value1
+      ) pure returns (
+        X15 result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+
+/src/contracts/utilities/X208.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {X111} from "./X111.sol";
+      import {X216} from "./X216.sol";
+      import {FullMathLibrary} from "./FullMath.sol";
+      
+      // Type 'X208' is dedicated to growth multipliers.
+      type X208 is uint256;
+      
+      using X208Library for X208 global;
+      
+      X208 constant zeroX208 = X208.wrap(0);
+      // (2 ** 208) * exp(+8)
+      X208 constant exp8X208 = X208.wrap(
+        0x000000000BA4F53EA38636F85F007042540AE8EF33225E9A7AB4F4473A86D4A8
+      );
+      
+      using {equals as ==, notEquals as !=} for X208 global;
+      using {lessThan as <, greaterThan as >} for X208 global;
+      using {
+        lessThanOrEqualTo as <=,
+        greaterThanOrEqualTo as >=
+      } for X208 global;
+      using {add as +, sub as -} for X208 global;
+      
+      function equals(
+        X208 value0,
+        X208 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEquals(
+        X208 value0,
+        X208 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        X208 value0,
+        X208 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := lt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        X208 value0,
+        X208 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := gt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        X208 value0,
+        X208 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        X208 value0,
+        X208 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      // Overflow should be avoided externally.
+      function add(
+        X208 value0,
+        X208 value1
+      ) pure returns (
+        X208 result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Underflow should be avoided externally.
+      function sub(
+        X208 value0,
+        X208 value1
+      ) pure returns (
+        X208 result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+      
+      library X208Library {
+        /// @notice Calculates '(value * numerator) / denominator'
+        /// Overflow and division by zero should be avoided externally.
+        /// 'numerator' and 'denominator' values should be non-negative.
+        function mulDiv(
+          X208 value,
+          X216 numerator,
+          X216 denominator
+        ) internal pure returns (
+          X208 result
+        ) {
+          // Both castings are safe because of the non-negative requirement on both
+          // 'numerator' and 'denominator'.
+          result = X208.wrap(
+            FullMathLibrary.mulDiv(
+              X208.unwrap(value),
+              uint256(X216.unwrap(numerator)),
+              uint256(X216.unwrap(denominator))
+            )
+          );
+        }
+      
+        /// @notice Calculates
+        /// '(value * multiplier) / ((2 ** 313) * exp(-8))'
+        /// 'multiplier' should be non-negative.
+        function mulDivByExpInv8(
+          X208 value,
+          X216 multiplier
+        ) internal pure returns (
+          X111 product
+        ) {
+          ( ,  , uint256 q2) = FullMathLibrary.mul768(
+            // (2 ** 244) * exp(8)
+            0xBA4F53EA38636F85F007042540AE8EF33225E9A7AB4F4473A86D4A8FDD1A5B82,
+            X208.unwrap(value),
+            // Casting is safe because of the non-negative requirement on
+            // 'multiplier'.
+            uint256(X216.unwrap(multiplier))
+          );
+          unchecked {
+            // Casting is safe because 'q2 >> 45' never exceeds 'type(int256).max'.
+            // '45 == 244 + 208 + 216 - 512 - 111'
+            product = X111.wrap(int256(q2 >> 45));
+          }
+        }
+      }
+
+/src/contracts/utilities/X216.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {FullMathLibrary} from "./FullMath.sol";
+      
+      // Type 'X216' is dedicated to integrals and sqrt of price values.
+      type X216 is int256;
+      
+      using X216Library for X216 global;
+      
+      X216 constant oneX216 = X216.wrap(1 << 216);
+      X216 constant zeroX216 = X216.wrap(0);
+      X216 constant epsilonX216 = X216.wrap(1);
+      // (2 ** 216) * exp(-8)
+      X216 constant expInverse8X216 = X216.wrap(
+        0x00000000000015FC21041027ACBBFCD46780FEE71EAD23FBCB7F4A81E58767EF
+      );
+      
+      using {equals as ==, notEquals as !=} for X216 global;
+      using {lessThan as <, greaterThan as >} for X216 global;
+      using {
+        lessThanOrEqualTo as <=,
+        greaterThanOrEqualTo as >=
+      } for X216 global;
+      using {add as +, sub as -} for X216 global;
+      using {mul as *, cheapMul as &} for X216 global;
+      using {mulDivByExpInv8 as %, mulDivByExpInv16 as ^} for X216 global;
+      
+      function equals(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEquals(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := slt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := sgt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function add(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        X216 result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function sub(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        X216 result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+      
+      // Calculates '(value0 * value1) / (2 ** 216)'.
+      // Overflow/underflow should be avoided externally.
+      // Both values should be greater than '- 2 ** 255'.
+      function mul(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        X216 result
+      ) {
+        // Let 's := value0 * value1 - (2 ** 256 - 1) * p'
+        // Let 'r := value0 * value1 - (2 ** 216) * q'
+        // Then 's - r == (2 ** 216) * q' [modulo '2 ** 256 - 1']
+        // Then 'q == (2 ** 40) * (s - r)' [modulo '2 ** 256 - 1']
+        assembly {
+          result := mulmod(
+            addmod(
+              // We account for the additional term '2 ** 256' in two's complement
+              // representation by subtracting 'slt(value, 0)'. Because if a two's
+              // complement representation 'value' correspond to a negative number,
+              // we have:
+              //
+              // 'value - 2 ** 256 == value - 1' [modulo 2 ** 256 - 1]
+              //
+              // Both subtractions are safe due to the input requirement.
+              mulmod(
+                sub(value0, slt(value0, 0)),
+                sub(value1, slt(value1, 0)),
+                not(0)
+              ), // s
+              // Here, we do not need to account for the additional term '2 ** 256'
+              // in two's complement representation because if a two's complement
+              // representation 'value' is negative, we have:
+              //
+              // 'value - 2 ** 256 == value' [modulo 2 ** 216]
+              //
+              // The subtraction is safe because '2 ** 216 < 2 ** 256 - 1'.
+              sub(not(0), mulmod(value0, value1, shl(216, 1))), // 0 - r
+              not(0)
+            ),
+            shl(40, 1),
+            not(0)
+          )
+        }
+      }
+      
+      // Calculates '(value0 * value1) / (2 ** 216)'.
+      // 'value0' and 'value1' should be non-negative and less than 'oneX216'.
+      function cheapMul(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        X216 result
+      ) {
+        // Let 's := value0 * value1 - (2 ** 216 - 1) * p'
+        // Let 'r := value0 * value1 - (2 ** 216) * q'
+        // Then 's - r == q' [modulo '2 ** 216 - 1']
+        // Because of the input requirements, 'q' does not exceed '2 ** 216 - 1'
+        // which concludes that: 's - r == q'.
+        assembly {
+          result := addmod(
+            mulmod(value0, value1, sub(shl(216, 1), 1)), // s
+            // The subtraction is safe because the output of 'mulmod' does not exceed
+            // '2 ** 216 - 1'.
+            sub(sub(shl(216, 1), 1), mulmod(value0, value1, shl(216, 1))), // 0 - r
+            sub(shl(216, 1), 1)
+          )
+        }
+      }
+      
+      // Calculates '(value0 * value1) / ((2 ** 216) * exp(-8))'.
+      //
+      // The following approximation is used: '(2 ** 216) * exp(-8) ~= b / a' where
+      // 'a = 0xF8F6376C44' and 
+      // 'b = 0x1561650620DABB6A84B684E2A7E5A47CAA0A0905210083F0E3B551AABF84E9'
+      //
+      // Overflow should be avoided externally.
+      // Both values should be non-negative.
+      // 'value0' should be less than 'oneX216'.
+      function mulDivByExpInv8(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        X216 result
+      ) {
+        // Let 's := value0 * value1 * a - (2 ** 256) * p'
+        // Let 'r := value0 * value1 * a - b * q'
+        // Then 's - r == b * q' [modulo '2 ** 256']
+        assembly {
+          // Multiplication is safe because of the input requirement:
+          // '0 <= value0 < oneX216'.
+          result := mul(value0, 0xF8F6376C44)
+          result := mul(
+            // s - r
+            sub(
+              // s
+              mul(result, value1),
+              // r
+              mulmod(
+                result,
+                value1,
+                0x1561650620DABB6A84B684E2A7E5A47CAA0A0905210083F0E3B551AABF84E9 // b
+              )
+            ),
+            // modular inverse of 'b' modulo '2 ** 256'
+            0x28256938C4923FF15AB260970AA81F81C15E6F5EF3AF38DC210569E77DB19359
+          )
+        }
+      }
+      
+      // Calculates '(value0 * value1) / ((2 ** 216) * exp(-16))'.
+      //
+      // The following approximation is used: '(2 ** 216) * exp(-16) ~= b / a' where
+      // 'a = 0x27D117D7B * 0x2EC3A856' and 
+      // 'b = 0xDBB82F7041B890FE67970A62A3568CC34DF9DCB17CC3A2A6A027850E7E3724F9'
+      //
+      // Overflow should be avoided externally.
+      // Both values should be non-negative.
+      // 'value0' and 'value1' should be less than 'oneX216'.
+      function mulDivByExpInv16(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        X216 result
+      ) {
+        // Let 's := value0 * value1 * a - (2 ** 256) * p'
+        // Let 'r := value0 * value1 * a - b * q'
+        // Then 's - r == b * q' [modulo '2 ** 256']
+        assembly {
+          // Both of the following multiplications are safe because of the input
+          // requirements:
+          // '0 <= value0 < oneX216'.
+          // '0 <= value1 < oneX216'.
+          value0 := mul(value0, 0x27D117D7B)
+          value1 := mul(value1, 0x2EC3A856)
+          result := mul(
+            // s - r
+            sub(
+              // s
+              mul(value0, value1),
+              // r
+              mulmod(
+                value0,
+                value1,
+                // b
+                0xDBB82F7041B890FE67970A62A3568CC34DF9DCB17CC3A2A6A027850E7E3724F9
+              )
+            ),
+            // modular inverse of 'b' modulo '2 ** 256'
+            0x7F6AF8233BADA11DD406B4458454ED9904D7AF796BE7AA4885B23E25B6985D49
+          )
+        }
+      }
+      
+      function min(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        X216 result
+      ) {
+        return (value0 < value1) ? value0 : value1;
+      }
+      
+      function max(
+        X216 value0,
+        X216 value1
+      ) pure returns (
+        X216 result
+      ) {
+        return (value0 < value1) ? value1 : value0;
+      }
+      
+      /// @notice Returns the minimum of two unsigned fractions. '0 / 0' is 
+      /// interpreted as infinity. 'which == false' and 'which == true' indicate
+      /// '(numerator0, denominator0)' and '(numerator1, denominator1)',
+      /// respectively.
+      /// All four values should be non-negative.
+      /// At least one 'denominator' should be non-zero.
+      function minFractions(
+        X216 numerator0,
+        X216 denominator0,
+        X216 numerator1,
+        X216 denominator1
+      ) pure returns (
+        X216 numerator,
+        X216 denominator,
+        bool which
+      ) {
+        if (numerator0 == zeroX216) {
+          if (denominator0 == zeroX216) {
+            return (numerator1, denominator1, true);
+          }
+        }
+        // Castings are safe because all four values are non-negative.
+        (uint256 lsb0, uint256 msb0) = FullMathLibrary.mul512(
+          uint256(X216.unwrap(numerator0)),
+          uint256(X216.unwrap(denominator1))
+        );
+        (uint256 lsb1, uint256 msb1) = FullMathLibrary.mul512(
+          uint256(X216.unwrap(numerator1)),
+          uint256(X216.unwrap(denominator0))
+        );
+        (numerator, denominator, which) = 
+          ((msb1 > msb0) || ((msb1 == msb0) && (lsb1 >= lsb0))) ? 
+          (numerator0, denominator0, false) : 
+          (numerator1, denominator1, true);
+      }
+      
+      library X216Library {
+        /// @notice Calculates 'value * exp(1 / (2 ** 60))'.
+        /// Overflow should be avoided externally.
+        /// 'value' should be non-negative.
+        function multiplyByExpEpsilon(
+          X216 value
+        ) internal pure returns (
+          X216 result
+        ) {
+          // Let 'a := floor((2 ** 256) * exp(-1 / (2 ** 60)))'
+          // Let 'r := (2 ** 256) * value - a * q'
+          // Let 'b := modularInverse(- a, 2 ** 256)'
+          // Then 'q == b * r' [modulo '2 ** 256']
+          assembly {
+            result := mul(
+              // r
+              mulmod(
+                value,
+                // We are subtracting by 'a' because '2 ** 256' does not fit, which
+                // is okay because the multiplication is done modulo 'a'.
+                // 2 ** 256 - a
+                0xFFFFFFFFFFFFFFF8000000000000002AAAAAAAAAAAAAAA001,
+                // a
+                0xFFFFFFFFFFFFFFF0000000000000007FFFFFFFFFFFFFFD555555555555555FFF
+              ),
+              // b
+              0xAA3ED2381A8B1241D16168FD77EF989ED2B13BE12B716AA23F35ED0E39556001
+            )
+          }
+        }
+      
+        /// @notice Calculates 'value / exp(1 / (2 ** 60))'.
+        /// 'value' should be non-negative.
+        function divideByExpEpsilon(
+          X216 value
+        ) internal pure returns (
+          X216 result
+        ) {
+          assembly {
+            // Let 'a := floor((2 ** 256 - 1) * exp(-1 / (2 ** 60)))'.
+            // Let 's := value * a - q * not(0)'.
+            // Let 'r := value * a'.
+            // Then 's - r == - q * not(0) == q'.
+            result := sub(
+              // s
+              mulmod(
+                value,
+                // a
+                0xFFFFFFFFFFFFFFF0000000000000007FFFFFFFFFFFFFFD555555555555555FFE,
+                not(0)
+              ),
+              // r
+              mul(
+                value,
+                // a
+                0xFFFFFFFFFFFFFFF0000000000000007FFFFFFFFFFFFFFD555555555555555FFE
+              )
+            )
+          }
+        }
+      
+        /// @notice Calculates '(value * numerator) / denominator'
+        /// Overflow and division by zero should be avoided externally.
+        /// All input values should be non-negative.
+        function mulDiv(
+          X216 value,
+          X216 numerator,
+          X216 denominator
+        ) internal pure returns (
+          X216 result
+        ) {
+          result = X216.wrap(
+            // Casting is safe because overflow is handled externally.
+            int256(
+              // All three castings are safe due to the input requirements.
+              FullMathLibrary.mulDiv(
+                uint256(X216.unwrap(value)),
+                uint256(X216.unwrap(numerator)),
+                uint256(X216.unwrap(denominator))
+              )
+            )
+          );
+        }
+      
+        /// @notice Calculates '(value * numerator) / denominator' when 
+        /// 'value * numerator < denominator * (denominator - 1)'.
+        /// value should be non-negative
+        function cheapMulDiv(
+          X216 value,
+          uint256 numerator,
+          uint256 denominator
+        ) internal pure returns (
+          X216 result
+        ) {
+          result = X216.wrap(
+            // Casting is safe because overflow is handled externally.
+            int256(
+              // The requirement of 'cheapMulDiv' is met because of the above input
+              // requirement.
+              FullMathLibrary.cheapMulDiv(
+                // Casting is safe due to the input requirement in 'value'.
+                uint256(X216.unwrap(value)),
+                numerator,
+                denominator
+              )
+            )
+          );
+        }
+      }
+
+/src/contracts/utilities/X23.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      // Type 'X23' is dedicated to pool growth ratios which determine the ratio of
+      // the accrued growth portions that belong to a pool owner. 'oneX23' represents
+      // 100%.
+      type X23 is uint256;
+      
+      X23 constant zeroX23 = X23.wrap(0);
+      X23 constant oneX23 = X23.wrap(1 << 23);
+      
+      using {add as +, sub as -} for X23 global;
+      
+      // Overflow should be avoided externally.
+      function add(
+        X23 value0,
+        X23 value1
+      ) pure returns (
+        X23 result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Underflow should be avoided externally.
+      function sub(
+        X23 value0,
+        X23 value1
+      ) pure returns (
+        X23 result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+
+/src/contracts/utilities/X47.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      // Type 'X47' is dedicated to growth portions. Interval liquidity can grow as a
+      // result of a swap or a donation. A portion of this growth goes to the
+      // protocol. A portion of the remaining growth goes to the pool owner. These
+      // portions are stored as 'X47' type with 'oneX47' representing 100%.
+      type X47 is uint256;
+      
+      X47 constant zeroX47 = X47.wrap(0);
+      // Largest valid value for growth portions:
+      X47 constant oneX47 = X47.wrap(1 << 47);
+      // An invalid value for growth portions which is used as an indicator:
+      X47 constant maxX47 = X47.wrap(type(uint48).max);
+      
+      using {equals as ==, notEqual as !=} for X47 global;
+      using {lessThan as <, greaterThan as >} for X47 global;
+      using {
+        lessThanOrEqualTo as <=,
+        greaterThanOrEqualTo as >=
+      } for X47 global;
+      
+      function equals(
+        X47 value0,
+        X47 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEqual(
+        X47 value0,
+        X47 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        X47 value0,
+        X47 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := lt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        X47 value0,
+        X47 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := gt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        X47 value0,
+        X47 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        X47 value0,
+        X47 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      function min(
+        X47 value0,
+        X47 value1
+      ) pure returns (
+        X47 result
+      ) {
+        return (value0 < value1) ? value0 : value1;
+      }
+      
+      function max(
+        X47 value0,
+        X47 value1
+      ) pure returns (
+        X47 result
+      ) {
+        return (value0 < value1) ? value1 : value0;
+      }
+
+/src/contracts/utilities/X59.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {X15} from "./X15.sol";
+      import {X74} from "./X74.sol";
+      import {X127} from "./X127.sol";
+      import {X216} from "./X216.sol";
+      import {FullMathLibrary} from "./FullMath.sol";
+      
+      // Type 'X59' is dedicated to the natural logarithm of price.
+      type X59 is int256;
+      
+      using X59Library for X59 global;
+      
+      X59 constant zeroX59 = X59.wrap(0);
+      X59 constant epsilonX59 = X59.wrap(1);
+      X59 constant oneX59 = X59.wrap(1 << 59);
+      X59 constant twoX59 = X59.wrap(2 << 59);
+      X59 constant threeX59 = X59.wrap(3 << 59);
+      X59 constant fourX59 = X59.wrap(4 << 59);
+      X59 constant sixteenX59 = X59.wrap(16 << 59);
+      X59 constant thirtyTwoX59 = X59.wrap(32 << 59);
+      X59 constant minLogSpacing = X59.wrap((1 << 59) >> 19);
+      X59 constant minLogStep = X59.wrap((1 << 59) >> 27);
+      X59 constant minLogOffset = X59.wrap(0 - int256(90 << 59));
+      X59 constant maxLogOffset = X59.wrap(90 << 59);
+      X59 constant minX59 = X59.wrap(0 - type(int256).max);
+      X59 constant maxX59 = X59.wrap(type(int256).max);
+      
+      using {equals as ==, notEqual as !=} for X59 global;
+      using {lessThan as <, greaterThan as >} for X59 global;
+      using {
+        lessThanOrEqualTo as <=,
+        greaterThanOrEqualTo as >=
+      } for X59 global;
+      using {add as +, sub as -} for X59 global;
+      using {mod as %} for X59 global;
+      
+      function equals(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEqual(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      function lessThan(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := slt(value0, value1)
+        }
+      }
+      
+      function greaterThan(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := sgt(value0, value1)
+        }
+      }
+      
+      function lessThanOrEqualTo(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 > value1);
+      }
+      
+      function greaterThanOrEqualTo(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 < value1);
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function add(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        X59 result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function sub(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        X59 result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+      
+      // 'value' should be non-negative.
+      // 'modulus' should be positive.
+      function mod(
+        X59 value,
+        X59 modulus
+      ) pure returns (
+        X59 result
+      ) {
+        assembly {
+          result := mod(value, modulus)
+        }
+      }
+      
+      function min(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        X59 result
+      ) {
+        return (value0 < value1) ? value0 : value1;
+      }
+      
+      function max(
+        X59 value0,
+        X59 value1
+      ) pure returns (
+        X59 result
+      ) {
+        return (value0 < value1) ? value1 : value0;
+      }
+      
+      library X59Library {
+        // Overflow should be avoided externally.
+        // 'value0' should be non-negative.
+        function times(
+          X59 value0,
+          X15 value1
+        ) internal pure returns (
+          X74 result
+        ) {
+          assembly {
+            result := mul(value0, value1)
+          }
+        }
+      
+        /// @notice Calculates '(value * numerator) / denominator' when 
+        /// 'value * numerator < denominator * (denominator - 1)'.
+        /// The three inputs should be non-negative.
+        function cheapMulDiv(
+          X59 value,
+          X216 numerator,
+          X216 denominator
+        ) internal pure returns (
+          X59 result
+        ) {
+          // The three castings to 'uint256' are safe because of the 'non-negative'
+          // requirement on input values.
+          //
+          // The casting to 'int256' is safe because
+          // 'value * numerator / denominator < denominator - 1 <= 2 ** 255 - 2'.
+          //
+          // The requirement of 'cheapMulDiv' are met because of the above input
+          // requirement.
+          result = X59.wrap(int256(FullMathLibrary.cheapMulDiv(
+            uint256(X59.unwrap(value)),
+            uint256(X216.unwrap(numerator)),
+            uint256(X216.unwrap(denominator))
+          )));
+        }
+      
+        /// @notice Calculates
+        /// '(value * multiplier0 * multiplier1) / ((2 ** (216 + 59)) * exp(-16))'
+        /// Overflow should be avoided externally.
+        /// All three inputs should be non-negative.
+        function mulDivByExpInv16(
+          X59 value,
+          X216 multiplier0,
+          X216 multiplier1
+        ) internal pure returns (
+          X216 product
+        ) {
+          assembly {
+            // Let 'r := value * multiplier0 * multiplier1 
+            //         - floor((2 ** 275) * exp(-16)) * q'.
+            //
+            // Let 's := value * multiplier0 * multiplier1 - (2 ** 256) * p'.
+            //
+            // Then 's - r == floor((2 ** 275) * exp(-16)) * q' [modulo '2 ** 256']
+            product := mul(
+              sub(
+                // s
+                mul(mul(value, multiplier0), multiplier1),
+                // r
+                mulmod(
+                  mulmod(
+                    value,
+                    multiplier0,
+                    // floor((2 ** 275) * exp(-16))
+                    0xF1AADDD7742E56D32FB9F997447D9E6314DB84884FABAB26BF059AF9BC20B61
+                  ),
+                  multiplier1,
+                  // floor((2 ** 275) * exp(-16))
+                  0xF1AADDD7742E56D32FB9F997447D9E6314DB84884FABAB26BF059AF9BC20B61
+                )
+              ),
+              // modularInverse(floor((2 ** 275) * exp(-16)), 2 ** 256)
+              0xD49C04AF80AF1EA5F98F85886B450A4B264FC14874F9F64143836145A37DD8A1
+            )
+          }
+        }
+      
+        /// @notice Calculates '(2 ** 256) * exp(- x / (2 ** 60))'.
+        /// "Pade Approximant" is employed for this purpose:
+        /// 'exp(- x / (2 ** 60)) ~= ((u(x) - v(x)) / (u(x) + v(x))) ** (2 ** 14)'
+        /// where
+        ///                x ** 2      x ** 4       x ** 6          x ** 8
+        /// 'u(x) = 1 + 7 --------- + --------- + ----------- + --------------'
+        ///                15<<150     39<<300     6435<<449     2027025<<600
+        /// and
+        ///            x       x ** 3       x ** 5        x ** 7
+        /// 'v(x) = ------- + --------- + ---------- + -------------'.
+        ///          1<<75     15<<224     585<<374     225225<<523
+        ///
+        /// This formula can be reproduced via the following Mathematica command:
+        /// 'PadeApproximant[Exp[- x / (2 ^ 74)], {x, 0, 8}]'.
+        ///
+        /// Input should be greater than '0' and less than '2 ** 64'.
+        function expInverse(
+          X59 value
+        ) internal pure returns (
+          uint256 exponentialInverse
+        ) {
+          unchecked {
+            // Casting is safe because 'value' is between '0' and '2 ** 64'.
+            uint256 x = uint256(X59.unwrap(value));
+            
+            // x ** 2
+            uint256 x2 = x * x;
+            
+            // x ** 4
+            uint256 x4 = x2 * x2;
+      
+            // (x ** 6) / (2 ** 128)
+            uint256 x6;
+            assembly {
+              // Let 'r := x2 * x4 - (2 ** 128) * q'
+              // Let 's := x2 * x4 - (2 ** 256 - 1) * p'
+              // Then 's - r == (2 ** 128) * q' [modulo '2 ** 256 - 1']
+              // And 'q == (2 ** 128) * (s - r)' [modulo '2 ** 256 - 1']
+              // Calculation modulo '2 ** 256 - 1' is safe because:
+              // '((2 ** 64 - 1) ** 6) / (2 ** 128) < 2 ** 256 - 1'
+              x6 := mulmod(
+                // The subtraction is safe because the remainder is greater than or
+                // equal to the second one.
+                sub(mulmod(x2, x4, not(0)), mulmod(x2, x4, shl(128, 1))),
+                shl(128, 1),
+                not(0)
+              )
+            }
+      
+            // (x ** 8) / (2 ** 256)
+            uint256 x8;
+            assembly {
+              // Let 'r := x4 * x4 - (2 ** 256) * q'
+              // Let 's := x4 * x4 - (2 ** 256 - 1) * p'
+              // Then 's - r == q' [modulo '2 ** 256 - 1']
+              // Calculation modulo '2 ** 256 - 1' is safe because:
+              // '((2 ** 64 - 1) ** 8) / (2 ** 256) < 2 ** 256 - 1'
+              x8 := sub(mulmod(x4, x4, not(0)), mul(x4, x4))
+            }
+      
+            // (2 ** 254) * u(x)
+            // The additions are safe because the first term is '1 << 254' and none
+            // of the other terms exceed '1 << 250'.
+            uint256 a = 
+              ((x2 * (7 << 104)) / 15) + 
+              (x4 / (39 << 46)) + 
+              (x6 / (6435 << 67)) + 
+              (x8 / (2027025 << 90)) + 
+              (1 << 254);
+      
+            // (2 ** 254) * v(x)
+            // The additions are safe because the first term is '1 << 255' and none
+            // of the other terms exceed '1 << 250'.
+            uint256 b = 
+              ((x2 << 106) / 15) + 
+              (x4 / (585 << 44)) + 
+              (x6 / (225225 << 65)) + 
+              (1 << 255);
+              
+            assembly {
+              // Here we multiply the result by (x / (2 ** 76)).
+              // Let 'r := x * b - (2 ** 76) * q'
+              // Let 's := x * b - (2 ** 256 - 1) * p'
+              // Then 's - r == (2 ** 76) * q' [modulo '2 ** 256 - 1']
+              // And 'q == (2 ** 180) * (s - r)' [modulo '2 ** 256 - 1']
+              // Calculation modulo '2 ** 256 - 1' is safe because:
+              // 'b < 2 ** 256 - 1'
+              b := mulmod(
+                // The subtraction is safe because the remainder is greater than or
+                // equal to the second one.
+                sub(mulmod(x, b, not(0)), mulmod(x, b, shl(76, 1))),
+                shl(180, 1),
+                not(0)
+              )
+            }
+      
+            // (2 ** 256) * (u(x) - v(x)) / (u(x) + v(x))
+            // Since '(2 ** 254) * (a - b) - (a + b) * (a + b - 1)' is a
+            // decreasing function with respect to 'x', it suffices to verify
+            // that '(2 ** 254) * (a - b) - (a + b) * (a + b - 1) < 0' only for
+            // 'x == 1' which is true. Hence, the requirement of 'cheapMulDiv' is
+            // satisfied.
+            a = FullMathLibrary.cheapMulDiv(a - b, 1 << 254, a + b) << 2;
+      
+            // Next, we compute 'f(f(f(f(f(f(f(f(f(f(f(f(f(f(a))))))))))))))'
+            // where 'f(y) = (y ** 2) / (2 ** 256 - 1) ~ (y ** 2) / (2 ** 256)'
+            // This is because of the '2 ** 14' term which was discussed before.
+            assembly {
+              a := sub(
+                mulmod(a, a, not(0)), // s := a * a - q * not(0)
+                mul(a, a) // r := a * a
+              ) // s - r == - q * not(0) == q
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+            }
+      
+            return a;
+          }
+        }
+      
+        /// @notice Transforms natural logarithm of price to square root of price.
+        /// @param value The input whose exponential to be calculated.
+        /// @return exponentialInverse is '(2 ** 216) * exp(- x / (2 ** 60))'
+        /// @return exponentialOverExp16 is '(2 ** 216) * exp(- 16 + x / (2 ** 60))'
+        /// Input should be greater than 0 and less than (2 ** 64).
+        function exp(
+          X59 value
+        ) internal pure returns (
+          X216 exponentialInverse,
+          X216 exponentialOverExp16
+        ) {
+          // The requirements of 'expInverse' are the same as the requirements here.
+          uint256 a = expInverse(value);
+      
+          // Since '0 < value < 2 ** 64', we have
+          // '(2 ** 256) * exp(-16) < a < (2 ** 256)', hence
+          // '(2 ** 472) * exp(-16) < a * (a - 1)' and the requirements of
+          // 'cheapMulDiv' are satisfied.
+          //
+          // Casting to 'int256' is safe because the output of 'cheapMulDiv' is
+          // non-negative and it is less than 'oneX216'.
+          //
+          // So, we can calculate '(2 ** 472) * exp(-16) / a' as follows:
+          exponentialOverExp16 = X216.wrap(int256(FullMathLibrary.cheapMulDiv(
+            // (2 ** 279) * exp(-16)
+            0xF1AADDD7742E56D32FB9F997447D9E6314DB84884FABAB26BF059AF9BC20B609,
+            1 << 193,
+            a
+          )));
+      
+          // Casting to 'int256' is safe because 'a >> 40' is non-negative and it is
+          // less than 'oneX216'.
+          exponentialInverse = X216.wrap(int256(a >> 40));
+        }
+      
+        /// @notice Transforms natural logarithm of price to square root of price.
+        /// "Pade Approximant" is employed for this purpose:
+        /// 'exp(- x / (2 ** 60)) ~= ((u(x) - v(x)) / (u(x) + v(x))) ** (2 ** 48)'
+        /// where
+        ///              x ** 2
+        /// 'u(x) = 1 + --------'
+        ///              3<<218
+        /// and
+        ///             x
+        /// 'v(x) = --------'.
+        ///          1<<109
+        ///
+        /// This formula can be reproduced via the following Mathematica command:
+        /// 'PadeApproximant[Exp[- x / (2 ^ 108)], {x, 0, 2}]'.
+        ///
+        /// @param value The input whose exponential to be calculated.
+        /// @return exponentialInverse is '(2 ** 256) * exp(- x / (2 ** 60))'
+        /// Input should be positive and less than '2 * maxLogOffset'.
+        function expOffset(
+          X59 value
+        ) internal pure returns (
+          uint256 exponentialInverse
+        ) {
+          unchecked {
+            // Casting is safe because 'value' is between '0' and '2 ** 64'.
+            uint256 x = uint256(X59.unwrap(value));
+      
+            // (2 ** 255) * u(x)
+            // The multiplication and addition are safe because 'x < 2 ** 64'.
+            uint256 a = (((x * x) << 37) / 3) + (1 << 255);
+      
+            // (2 ** 255) * v(x)
+            // The shift is safe because 'x < 2 ** 64'.
+            x <<= 146;
+      
+            // The requirements of 'cheapMulDiv' are satisfied because
+            // (a - x) * (2 ** 254) - (a + x) (a + x - 1) is a decreasing function
+            // with respect to 'x'. Hence, we just need to verify that it is negative
+            // for 'x == 1' which is true.
+            a = FullMathLibrary.cheapMulDiv(a - x, 1 << 254, a + x) << 2;
+      
+            // Next, we apply the function 
+            // 'f(y) = (y ** 2) / (2 ** 256 - 1) ~ (y ** 2) / (2 ** 256)', 48 times.
+            // This is because of the '2 ** 48' term which was discussed before.
+            assembly {
+              a := sub(
+                mulmod(a, a, not(0)), // s := a * a - q * not(0)
+                mul(a, a) // r := a * a
+              ) // s - r == - q * not(0) == q
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+              a := sub(mulmod(a, a, not(0)), mul(a, a))
+            }
+      
+            return a;
+          }
+        }
+      
+        /// @notice Transforms natural logarithm of price in two's complement to
+        /// square root of price.
+        /// Input should be between 'minLogOffset' and 'maxLogOffset'.
+        /// @param logOffset The input whose exponential to be calculated.
+        /// @return sqrtOffset is '(2 ** 127) * exp(logOffset / (2 ** 60))'
+        function logToSqrtOffset(
+          X59 logOffset
+        ) internal pure returns (
+          X127 sqrtOffset
+        ) {
+          // '(2 ** 256) * exp(- (maxLogOffset - logOffset) / (2 ** 60))'
+          // The requirements of 'expOffset' are satisfied here because:
+          // 'minLogOffset < logOffset < maxLogOffset'
+          // '0 < maxLogOffset - logOffset < 
+          //      maxLogOffset - minLogOffset == 2 * maxLogOffset'.
+          uint256 exponential = (maxLogOffset - logOffset).expOffset();
+          // (2 ** (256 + 191)) * exp(- (maxLogOffset - logOffset) / (2 ** 60)) / 
+          // ((2 ** 320) * exp(-45))
+          assembly {
+            // Let 's := exponential * (2 ** 191) - (2 ** 256) * p'
+            // Let 'r := exponential * (2 ** 191) - floor((2 ** 320) * exp(-45)) * q'
+            // Then 's - r == floor((2 ** 320) * exp(-45)) * q' [modulo '2 ** 256']
+            sqrtOffset := mul(
+              // s - r
+              sub(
+                // s
+                mul(exponential, shl(191, 1)), // Because '256 + 191 - 320 == 127'
+                // r
+                mulmod(
+                  exponential,
+                  shl(191, 1),
+                  // floor((2 ** 320) * exp(-45))
+                  0x872DB9E8FFA9E7D41F2AAF39897B91E4002E70FCEED391471FAD73D51503772D
+                )
+              ),
+              // modularInverse(floor((2 ** 320) * exp(-45)), 2 ** 256)
+              0xCF8E41E6C4D4AA5E9CC597C10CD32EACD30C44F750A8FFDB1A8863DD8F72F0A5
+            )
+          }
+        }
+      }
+
+/src/contracts/utilities/X74.sol
+      // Copyright 2025, NoFeeSwap LLC - All rights reserved.
+      pragma solidity ^0.8.28;
+      
+      import {X216} from "./X216.sol";
+      
+      // Type 'X74' is used as an intermediate type when searching for precise log
+      // price movement corresponding to the specified outgoing/incoming token 
+      // amounts.
+      type X74 is int256;
+      
+      X74 constant zeroX74 = X74.wrap(0);
+      
+      using {equals as ==, notEqual as !=} for X74 global;
+      using {add as +, sub as -} for X74 global;
+      
+      using X74Library for X74 global;
+      
+      function equals(
+        X74 value0,
+        X74 value1
+      ) pure returns (
+        bool result
+      ) {
+        assembly {
+          result := eq(value0, value1)
+        }
+      }
+      
+      function notEqual(
+        X74 value0,
+        X74 value1
+      ) pure returns (
+        bool result
+      ) {
+        return !(value0 == value1);
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function add(
+        X74 value0,
+        X74 value1
+      ) pure returns (
+        X74 result
+      ) {
+        assembly {
+          result := add(value0, value1)
+        }
+      }
+      
+      // Overflow/underflow should be avoided externally.
+      function sub(
+        X74 value0,
+        X74 value1
+      ) pure returns (
+        X74 result
+      ) {
+        assembly {
+          result := sub(value0, value1)
+        }
+      }
+      
+      library X74Library {
+        // Converts type 'X74' to 'X216'.
+        // Overflow should be avoided externally.
+        function toX216(
+          X74 value
+        ) internal pure returns (
+          X216 result
+        ) {
+          assembly {
+            // Multiplication is safe because overflow is avoided externally.
+            result := mul(shl(142, 1), value)
+          }
+        }
+      }
+
+/src/echidna/TestPrice.sol
+      pragma solidity ^0.8.28;
+      
+      import "../contracts/helpers/PriceWrapper.sol";
+      import "../contracts/utilities/X59.sol";
+ *r   import "../contracts/utilities/X216.sol";
+      
+      contract TestPrice {
+      
+          PriceWrapper wrapper;
+      
+          constructor() {
+ *            wrapper = new PriceWrapper();
+          }
+      
+          // PROPERTY 1
+          // storePrice should store and return correct values
+          function echidna_store_price() public returns (bool) {
+      
+              uint64 logSeed = uint64(block.timestamp);
+              uint216 sqrtSeed = uint216(uint256(block.number));
+              uint216 sqrtInvSeed = uint216(uint256(block.prevrandao));
+      
+              X59 logPrice = X59.wrap(int256(uint256(logSeed)));
+              X216 sqrtPrice = X216.wrap(int256(uint256(sqrtSeed)));
+              X216 sqrtInversePrice = X216.wrap(int256(uint256(sqrtInvSeed)));
+      
+              (X59 logResult, X216 sqrtResult, X216 sqrtInverseResult)
+                  = wrapper.storePrice(logPrice, sqrtPrice, sqrtInversePrice);
+      
+              return (
+                  X59.unwrap(logResult) == X59.unwrap(logPrice) &&
+                  X216.unwrap(sqrtResult) == X216.unwrap(sqrtPrice) &&
+                  X216.unwrap(sqrtInverseResult) == X216.unwrap(sqrtInversePrice)
+              );
+          }
+      
+          // PROPERTY 2
+          // Memory around price pointer should not be corrupted
+          function echidna_memory_safe() public returns (bool) {
+      
+              uint256 beforeValue = uint256(block.timestamp);
+      
+              assembly {
+                  mstore(0x200, beforeValue)
+              }
+      
+              X59 logPrice = X59.wrap(123);
+              X216 sqrtPrice = X216.wrap(456);
+              X216 sqrtInv = X216.wrap(789);
+      
+              wrapper.storePrice(logPrice, sqrtPrice, sqrtInv);
+      
+              uint256 afterValue;
+      
+              assembly {
+                  afterValue := mload(0x200)
+              }
+      
+              return beforeValue == afterValue;
+          }
+      
+          // PROPERTY 3
+          // sqrt and inverse should remain unchanged
+          function echidna_sqrt_consistency() public returns (bool) {
+      
+              X59 logPrice = X59.wrap(int256(uint256(block.timestamp)));
+      
+              (X59 logResult, X216 sqrtResult, X216 sqrtInverseResult)
+                  = wrapper.storePrice(logPrice);
+      
+              return X59.unwrap(logResult) == X59.unwrap(logPrice);
+          }
+      }
+
